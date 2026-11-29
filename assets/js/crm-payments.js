@@ -18,7 +18,7 @@
   }
 
   async function template(name, values) {
-    const response = await fetch(`/templates/${name}.txt`);
+    const response = await fetch(`/templates/${name}.txt?v=3`, { cache: 'no-store' });
     if (!response.ok) throw new Error('No se pudo cargar la plantilla de mensaje.');
     return (await response.text()).replace(/{{([a-z_]+)}}/g, (_, key) => {
       if (!values[key]) throw new Error(`Falta ${key} en la plantilla.`);

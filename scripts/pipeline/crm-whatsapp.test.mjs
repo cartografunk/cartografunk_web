@@ -44,7 +44,7 @@ async function draft(lead, detail) {
     navigator: { clipboard: { async writeText() {} } },
     async fetch(url) {
       if (url.startsWith('/templates/')) {
-        const name = url.split('/').at(-1);
+        const name = new URL(url, 'https://cartografunk.com').pathname.split('/').at(-1);
         return { ok: true, async text() { return fs.readFile(path.join(root, 'templates', name), 'utf8'); } };
       }
       return { ok: true, async json() { return { cuenta_transferencia: '0'.repeat(18) }; } };
@@ -69,6 +69,8 @@ test('WhatsApp de la lista prepara pago completo con enlace personal', async () 
   const message = await draft(lead, { verificado_mxn: 0, anticipo_minimo_mxn: 450,
     solicita_beca: false, beca_aprobada: false, pagos: [] });
   assert.match(message, /\$450 MXN/);
+  assert.match(message, /✋😔/);
+  assert.match(message, /✌🏾/);
   assert.match(message, /\/pago#00000000-0000-4000-8000-000000000001/);
 });
 
