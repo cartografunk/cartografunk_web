@@ -1,4 +1,4 @@
-Hola {{nombre}}
+Hola {{nombre}} ✋😔
 
 Recibí tu solicitud de beca para {{curso}}. Después de revisarla, decidí aceptarla :)
 

@@ -1,1 +1,5 @@
-Hola {{nombre}}. Recibí tu solicitud de beca para {{curso}}. Voy a revisarla y te escribiré con una respuesta. Por ahora, tu beca y tu lugar siguen pendientes de confirmación.
+Hola {{nombre}} ✋😔
+
+Recibí tu solicitud de beca para {{curso}}. Voy a revisarla y te escribiré con una respuesta. Por ahora, tu beca y tu lugar siguen pendientes de confirmación.
+
+Nos vemos ✌🏾
