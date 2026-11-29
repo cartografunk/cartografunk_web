@@ -222,7 +222,7 @@
     tableStatus(`Preparando el mensaje para ${lead.nombre}…`);
     try {
       const message = await prepareStageMessage(lead);
-      tab.location.href = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+      tab.location.href = `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(message)}`;
       document.dispatchEvent(new CustomEvent('crm:whatsapp-opened', { detail: { id: lead.id } }));
       tableStatus(`Borrador abierto para ${lead.nombre}. Si lo enviaste, deja la palomita y pulsa «Guardar estado».`, 'success');
     } catch (error) {
@@ -251,7 +251,7 @@
       const text = person.paymentReady && openWhatsapp
         ? await prepareStageMessage(person) : await preparePaymentMessage(person);
       if (tab) {
-        tab.location.href = `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+        tab.location.href = `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
         document.dispatchEvent(new CustomEvent('crm:whatsapp-opened', { detail: { id: person.id } }));
         status('WhatsApp abierto con el mensaje listo. Si lo enviaste, guarda el estado.', 'success');
       } else {

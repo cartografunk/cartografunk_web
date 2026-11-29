@@ -85,7 +85,7 @@ async function main() {
       const phone = rawPhone.length === 10 ? `52${rawPhone}` : rawPhone;
       if (!/^\d{10,15}$/.test(phone)) throw new Error('WhatsApp inválido o ausente');
       result.push({ id: person.id, variante: variant, texto: text,
-        enlace: `https://wa.me/${phone}?text=${encodeURIComponent(text)}` });
+        enlace: `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}` });
     } catch (error) { skipped.push({ id: person.id, motivo: error.message }); }
   }
   const weekly = report(ordered);

@@ -57,8 +57,9 @@ async function draft(lead, detail) {
   assert.equal(tabs[0].closed, undefined, element('dashboardStatus').textContent);
   assert.equal(button.disabled, false);
   const url = new URL(tabs[0].location.href);
-  assert.equal(url.hostname, 'wa.me');
-  assert.equal(url.pathname, '/525555555555');
+  assert.equal(url.hostname, 'api.whatsapp.com');
+  assert.equal(url.pathname, '/send');
+  assert.equal(url.searchParams.get('phone'), '525555555555');
   return url.searchParams.get('text');
 }
 

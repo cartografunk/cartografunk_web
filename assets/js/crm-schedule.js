@@ -154,7 +154,7 @@
           const values = { nombre: person.nombre, curso: state.courseName,
             enlace_personal: pollUrl(person.token) };
           const message = state.voteTemplate.replace(/{{([a-z_]+)}}/g, (_, key) => values[key] || '');
-          link.href = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+          link.href = `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(message)}`;
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           row.append(link);
