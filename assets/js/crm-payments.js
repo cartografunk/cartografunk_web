@@ -42,30 +42,19 @@
     } catch (error) { if (tab) tab.close(); throw error; }
   }
 
-  async function review(payment, approved, note, button) {
-    if (!note.trim()) { status('Escribe una nota de revisión.', 'error'); return; }
-    button.disabled = true;
-    status('Guardando revisión…');
-    try {
-      await crm.rpc('crm_revisar_pago', { p_pago_id: payment.id,
-        p_aprobar: approved, p_nota: note.trim() });
-      status(approved ? 'Transferencia verificada.' : 'Comprobante rechazado.', 'success');
-      await load(selected.id);
-      document.dispatchEvent(new Event('crm:payment-updated'));
-    } catch (error) { status(error.message, 'error'); }
-    finally { button.disabled = false; }
-  }
-
   function render(data) {
-    const paid = Number(data.verificado_mxn) || 0;
+    const paid = Number(data.recibido_mxn) || 0;
     const cost = Number(data.costo_mxn) || 1500;
     const minimum = Number(data.anticipo_minimo_mxn) || 450;
     const pendingScholarship = data.solicita_beca && !data.beca_aprobada;
     if (selected) selected.paymentReady = paid >= minimum;
     $('paymentSummary').textContent = pendingScholarship
       ? `Beca pendiente · Aporte propuesto: ${money(data.aporte_mxn)}`
-      : `Costo acordado: ${money(cost)} · Verificado: ${money(paid)} · Saldo: ${money(Math.max(0, cost - paid))}` +
-        (paid >= minimum ? ' · Lugar apartado' : ' · Pago por verificar');
+      : `Costo acordado: ${money(cost)} · Recibido: ${money(paid)} · Saldo: ${money(Math.max(0, cost - paid))}` +
+        (paid >= cost ? ' · Liquidado' : paid >= minimum ? ' · Lugar apartado' : ' · Anticipo pendiente');
+    $('receivedAmountBox').hidden = pendingScholarship;
+    $('receivedAmount').max = cost;
+    $('receivedAmount').value = paid;
     $('scholarshipApproval').hidden = !pendingScholarship;
     $('scholarshipAmount').textContent = pendingScholarship
       ? `La persona propuso pagar ${money(data.aporte_mxn)}. Aprueba la beca antes de enviar el enlace de pago.` : '';
@@ -90,21 +79,9 @@
       view.className = 'secondary-button';
       view.addEventListener('click', () => preview(payment.id).catch(error => status(error.message, 'error')));
       actions.append(view);
-      if (payment.estado === 'pendiente') {
-        const note = node('textarea');
-        note.maxLength = 1500;
-        note.placeholder = 'Referencia comprobada o motivo del rechazo';
-        note.setAttribute('aria-label', `Nota de revisión para pago de ${money(payment.monto_mxn)}`);
-        const approve = node('button', 'Verifiqué la transferencia');
-        approve.type = 'button';
-        approve.className = 'primary-button';
-        approve.addEventListener('click', () => review(payment, true, note.value, approve));
-        const reject = node('button', 'Rechazar comprobante');
-        reject.type = 'button';
-        reject.className = 'secondary-button';
-        reject.addEventListener('click', () => review(payment, false, note.value, reject));
-        actions.append(note, approve, reject);
-      } else if (payment.nota_revision) card.append(node('p', payment.nota_revision));
+      if (payment.estado === 'pendiente') card.append(node('p',
+        'Comprobante recibido. Al guardar el total que entró a la cuenta, quedará archivado como respaldo.'));
+      else if (payment.nota_revision) card.append(node('p', payment.nota_revision));
       card.append(actions);
       container.append(card);
     }
@@ -125,13 +102,35 @@
       $('copyPaymentLink').hidden = true;
       $('openPaymentWhatsapp').hidden = true;
       $('scholarshipApproval').hidden = true;
+      $('receivedAmountBox').hidden = true;
       return;
     }
     $('copyPaymentLink').hidden = true;
     $('openPaymentWhatsapp').hidden = true;
     $('scholarshipApproval').hidden = true;
+    $('receivedAmountBox').hidden = true;
     try { await load(selected.id); }
     catch (error) { status(error.message, 'error'); }
+  });
+
+  $('saveReceivedAmount').addEventListener('click', async () => {
+    if (!selected) return;
+    const amount = Number($('receivedAmount').value);
+    if (!Number.isInteger(amount) || amount < 0 || amount > Number($('receivedAmount').max)) {
+      status('Escribe un total válido en pesos.', 'error'); return;
+    }
+    const button = $('saveReceivedAmount');
+    button.disabled = true;
+    status('Guardando el total recibido…');
+    try {
+      await crm.rpc('crm_registrar_total_recibido', {
+        p_inscripcion_id: selected.id, p_total_mxn: amount, p_nota: null,
+      });
+      await load(selected.id);
+      document.dispatchEvent(new Event('crm:payment-updated'));
+      status('Total recibido guardado. Los comprobantes quedaron como respaldo.', 'success');
+    } catch (error) { status(error.message, 'error'); }
+    finally { button.disabled = false; }
   });
 
   $('approveScholarship').addEventListener('click', async () => {

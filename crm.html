@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
   <title>Inscripciones · Cartografunk</title>
   <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-  <link rel="stylesheet" href="/assets/css/crm.css?v=7">
+  <link rel="stylesheet" href="/assets/css/crm.css?v=9">
 </head>
 <body>
   <header class="topbar">
@@ -44,13 +44,13 @@
       <div class="scope-note" role="note">Las cifras describen el estado actual de las inscripciones. El historial de actividades empieza desde la puesta en marcha de este panel; no reconstruye contactos anteriores.</div>
 
       <section id="paymentAlerts" class="panel payment-alerts" aria-labelledby="paymentAlertsTitle" hidden>
-        <div class="panel-heading"><h2 id="paymentAlertsTitle">Comprobantes por revisar</h2><strong id="paymentAlertCount"></strong></div>
+        <div class="panel-heading"><h2 id="paymentAlertsTitle">Comprobantes nuevos</h2><strong id="paymentAlertCount"></strong></div>
         <div id="paymentAlertList" class="payment-alert-list"></div>
       </section>
 
       <section class="panel filters-panel" aria-label="Filtros del resumen">
         <div class="filter-grid">
-          <label>Curso <select id="courseFilter"><option value="">Todos los cursos</option></select></label>
+          <label>Curso <select id="courseFilter"><option value="">Todos los cursos</option><option value="a77e51c2-441a-4bac-9a25-922aa99ab323" selected>Agentes de IA</option></select></label>
           <label>Altas desde <input id="dateFrom" type="date"></label>
           <label>Altas hasta <input id="dateTo" type="date"></label>
           <button id="applyFilters" class="secondary-button" type="button">Aplicar filtros</button>
@@ -66,10 +66,10 @@
 
       <div class="overview-grid">
         <section class="panel" aria-labelledby="funnelTitle">
-          <div class="panel-heading"><h2 id="funnelTitle">Embudo actual</h2><span>Personas por etapa</span></div>
+          <div class="panel-heading"><h2 id="funnelTitle">Embudo actual</h2><span>Personas por paso</span></div>
           <div id="funnelRows" class="funnel-rows"></div>
           <div id="conversionRates" class="conversion-rates"></div>
-          <p class="panel-note">Las tasas son aproximadas por etapa actual. Las personas marcadas como perdidas se muestran aparte.</p>
+          <p id="funnelNote" class="panel-note">Cada persona aparece en un solo paso. El dinero recibido y la votación determinan el avance del curso de IA.</p>
         </section>
         <section class="panel" aria-labelledby="priorityTitle">
           <div class="panel-heading"><h2 id="priorityTitle">Qué atender ahora</h2><span>Cola de trabajo</span></div>
@@ -119,13 +119,13 @@
         <div class="panel-heading"><div><h2 id="leadsTitle">Inscripciones</h2><p id="resultCount">—</p></div></div>
         <div class="table-tools">
           <label>Buscar nombre o correo <input id="searchInput" type="search" placeholder="Buscar persona"></label>
-          <label>Etapa <select id="statusFilter"><option value="">Todas</option><option value="interesado">Interesado</option><option value="contactado">Contactado</option><option value="inscrito">Inscrito</option><option value="pagado">Pagado</option><option value="completado">Completado</option><option value="perdido">Perdido</option></select></label>
+          <label id="statusFilterLabel">Estado interno <select id="statusFilter"><option value="">Todos</option><option value="interesado">Interesado</option><option value="contactado">Contactado</option><option value="inscrito">Inscrito</option><option value="pagado">Pagado</option><option value="completado">Completado</option><option value="perdido">Perdido</option></select></label>
           <label class="check-label"><input id="pendingOnly" type="checkbox"> Solo pendientes</label>
         </div>
         <p class="contact-help">Tras enviar el mensaje en WhatsApp, deja marcada «Sí lo envié» y guarda. Puedes desmarcarla si no lo enviaste.</p>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Persona</th><th>Curso</th><th>Modalidad</th><th>Etapa</th><th>Contacto registrado</th><th>Próximo contacto</th><th>Alta · CDMX</th><th></th></tr></thead>
+            <thead><tr><th>Persona</th><th>Curso</th><th>Modalidad y monto</th><th>Paso del funnel</th><th>Contacto registrado</th><th>Próximo contacto</th><th>Alta · CDMX</th><th></th></tr></thead>
             <tbody id="leadsBody"></tbody>
           </table>
         </div>
@@ -144,11 +144,20 @@
       <div><span>WhatsApp</span><a id="leadWhatsapp"></a></div>
       <div><span>Instagram</span><strong id="leadInstagram"></strong></div>
       <div><span>Último contacto</span><strong id="leadLastContact"></strong></div>
+      <div><span>Paso del funnel</span><strong id="leadStep"></strong><small id="leadNextAction"></small></div>
     </div>
     <div id="leadAnswers" class="answers"></div>
     <section class="lead-payments" aria-labelledby="paymentsTitle">
       <h3 id="paymentsTitle">Pagos y comprobantes</h3>
       <p id="paymentSummary">Cargando pagos…</p>
+      <div id="receivedAmountBox" class="received-amount" hidden>
+        <label for="receivedAmount">Total que entró a la cuenta (MXN)</label>
+        <div class="received-amount-controls">
+          <input id="receivedAmount" type="number" min="0" step="1" inputmode="numeric">
+          <button id="saveReceivedAmount" class="secondary-button" type="button">Guardar total recibido</button>
+        </div>
+        <p>Escribe el total acumulado, no sólo este comprobante. Los archivos no suman dinero automáticamente.</p>
+      </div>
       <div id="scholarshipApproval" hidden>
         <p id="scholarshipAmount"></p>
         <label for="scholarshipNote">Nota para aprobar la beca</label>
@@ -183,8 +192,8 @@
   </dialog>
 
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/crm.js?v=9"></script>
+  <script src="/assets/js/crm.js?v=10"></script>
   <script src="/assets/js/crm-schedule.js?v=4"></script>
-  <script src="/assets/js/crm-payments.js?v=6"></script>
+  <script src="/assets/js/crm-payments.js?v=7"></script>
 </body>
 </html>

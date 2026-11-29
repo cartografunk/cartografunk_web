@@ -35,7 +35,7 @@
       $('paymentAmount').max = data.saldo_mxn;
       $('paymentAmount').value = Math.min(data.anticipo_sugerido_mxn, data.saldo_mxn);
       $('pendingNote').textContent = data.comprobantes_en_revision
-        ? `${data.comprobantes_en_revision} comprobante(s) en revisión. Te avisaré al verificar la transferencia.` : '';
+        ? `${data.comprobantes_en_revision} comprobante(s) recibido(s). Te avisaré cuando registre el dinero recibido.` : '';
       $('paymentForm').hidden = data.saldo_mxn === 0 || data.comprobantes_en_revision >= 3 || data.comprobantes_totales >= 10;
       $('paymentInfo').hidden = false;
       status('Puedes enviar tu comprobante de forma segura.', 'success');

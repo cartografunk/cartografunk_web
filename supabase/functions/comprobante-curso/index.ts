@@ -18,7 +18,7 @@ async function rest<T>(route: string, method = 'GET', body?: BodyInit, contentTy
   return (text ? JSON.parse(text) : null) as T
 }
 
-type Enrollment = { id: string; cost: number; minimum: number; scholarship: boolean }
+type Enrollment = { id: string; cost: number; minimum: number; scholarship: boolean; received: number }
 
 async function enrollment(token: string): Promise<Enrollment | null> {
   if (!ID.test(token)) return null
@@ -26,21 +26,20 @@ async function enrollment(token: string): Promise<Enrollment | null> {
     `/rest/v1/crm_enlaces_pago?select=inscripcion_id&token=eq.${token}&limit=1`)
   const id = access[0]?.inscripcion_id
   if (!id) return null
-  const rows = await rest<Array<{ estatus: string; curso_id: string; respuestas: { solicita_beca?: boolean; aporte_mxn?: number }; beca_aprobada: boolean }>>(
-    `/rest/v1/inscripciones?select=estatus,curso_id,respuestas,beca_aprobada&id=eq.${id}&limit=1`)
+  const rows = await rest<Array<{ estatus: string; curso_id: string; respuestas: { solicita_beca?: boolean; aporte_mxn?: number }; beca_aprobada: boolean; monto_recibido_mxn: number }>>(
+    `/rest/v1/inscripciones?select=estatus,curso_id,respuestas,beca_aprobada,monto_recibido_mxn&id=eq.${id}&limit=1`)
   if (rows[0]?.curso_id !== COURSE || !['interesado', 'contactado', 'inscrito', 'pagado'].includes(rows[0]?.estatus)) return null
   const scholarship = rows[0].respuestas?.solicita_beca === true
   const contribution = Number(rows[0].respuestas?.aporte_mxn)
   if (scholarship && (!rows[0].beca_aprobada || !Number.isInteger(contribution) || contribution < 1 || contribution >= 1500)) return null
-  return { id, cost: scholarship ? contribution : 1500, minimum: scholarship ? contribution : 450, scholarship }
+  return { id, cost: scholarship ? contribution : 1500, minimum: scholarship ? contribution : 450,
+    scholarship, received: Number(rows[0].monto_recibido_mxn) || 0 }
 }
 
-async function paymentStatus(id: string, cost: number) {
+async function paymentStatus(id: string, cost: number, received: number) {
   const rows = await rest<Array<{ monto_mxn: number; estado: string }>>(
     `/rest/v1/crm_pagos?select=monto_mxn,estado&inscripcion_id=eq.${id}`)
-  const verified = rows.filter(row => row.estado === 'verificado')
-    .reduce((sum, row) => sum + row.monto_mxn, 0)
-  return { verificado_mxn: verified, saldo_mxn: Math.max(0, cost - verified),
+  return { verificado_mxn: received, saldo_mxn: Math.max(0, cost - received),
     comprobantes_en_revision: rows.filter(row => row.estado === 'pendiente').length,
     comprobantes_totales: rows.length }
 }
@@ -117,7 +116,7 @@ Deno.serve(async (request) => {
         if (!account || !/^\d{18}$/.test(account)) throw new Error('Cuenta de transferencia no configurada')
         return json(request, { cuenta_transferencia: account, costo_mxn: entry.cost,
           anticipo_sugerido_mxn: entry.minimum, beca_aprobada: entry.scholarship,
-          ...(await paymentStatus(entry.id, entry.cost)) })
+          ...(await paymentStatus(entry.id, entry.cost, entry.received)) })
       }
       return json(request, { error: 'Acción inválida.' }, 400)
     }
@@ -131,7 +130,7 @@ Deno.serve(async (request) => {
     const file = form.get('comprobante')
     if (!(file instanceof File) || !validAmount(amount, entry.cost) || !await validReceipt(file))
       return json(request, { error: 'Monto o archivo inválido. Usa JPG, PNG o PDF de hasta 5 MB.' }, 400)
-    const current = await paymentStatus(entry.id, entry.cost)
+    const current = await paymentStatus(entry.id, entry.cost, entry.received)
     if (current.comprobantes_en_revision >= 3 || current.comprobantes_totales >= 10 || !validAmount(amount, current.saldo_mxn))
       return json(request, { error: 'Ya hay comprobantes en revisión o el monto excede el saldo.' }, 400)
     const { url, key } = serviceConfig()
@@ -155,7 +154,7 @@ Deno.serve(async (request) => {
     try { await notifyNewReceipt(paymentId, amount) }
     catch (error) { console.error('No se pudo avisar del comprobante', error) }
     return json(request, { recibido: true,
-      mensaje: 'Recibí tu comprobante. Revisaré la transferencia antes de confirmar tu lugar.' })
+      mensaje: 'Recibí tu comprobante. Te confirmaré el lugar cuando registre la transferencia.' })
   } catch (error) {
     console.error('Error en comprobante-curso', error)
     return json(request, { error: 'No pudimos completar la solicitud. Intenta más tarde.' }, 503)

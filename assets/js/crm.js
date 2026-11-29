@@ -2,6 +2,7 @@
   'use strict';
 
   const config = window.CARTOGRAFUNK_SUPABASE;
+  const aiCourseId = 'a77e51c2-441a-4bac-9a25-922aa99ab323';
   const sessionKey = 'cartografunk-crm-session';
   const $ = id => document.getElementById(id);
   const stages = [
@@ -12,7 +13,70 @@
   const stageNames = Object.fromEntries(stages);
   const state = { session: null, summary: null, rows: [], totalRows: 0, offset: 0,
     limit: 50, queue: null, selected: null, listRequest: 0, contactStates: {},
-    contactDrafts: new Map(), savingContacts: new Set() };
+    contactDrafts: new Map(), savingContacts: new Set(), funnelFacts: new Map() };
+
+  const operationalSteps = [
+    ['sin_contacto', 'Primer contacto pendiente', 'Enviar primer WhatsApp'],
+    ['beca_pendiente', 'Beca por decidir', 'Resolver solicitud de beca'],
+    ['espera_pago', 'Esperando anticipo', 'Dar seguimiento al pago'],
+    ['comprobante_pendiente', 'Comprobante nuevo', 'Registrar el dinero recibido'],
+    ['apartado', 'Lugar apartado', 'Enviar votación de horarios'],
+    ['voto_recibido', 'Votó horarios', 'Armar propuesta de grupo'],
+    ['grupo_confirmado', 'Grupo confirmado', 'Preparar sesiones y Meet'],
+    ['cerrado', 'Cerrado', 'Sin siguiente acción'],
+  ];
+
+  function operationalStep(fact) {
+    if (!fact) return null;
+    const received = Number(fact.monto_recibido_mxn) || 0;
+    const minimum = Number(fact.anticipo_minimo_mxn) || 450;
+    const key = ['perdido', 'completado'].includes(fact.estatus) ? 'cerrado'
+      : fact.grupo_confirmado || fact.confirmado_at ? 'grupo_confirmado'
+      : fact.voto_respondido_at ? 'voto_recibido'
+      : received >= minimum ? 'apartado'
+      : Number(fact.comprobantes_pendientes) > 0 ? 'comprobante_pendiente'
+      : fact.beca_pendiente ? 'beca_pendiente'
+      : fact.contactado ? 'espera_pago' : 'sin_contacto';
+    const [, label, next] = operationalSteps.find(([name]) => name === key);
+    return { key, label, next };
+  }
+
+  function renderOperationalFunnel() {
+    if ($('courseFilter').value !== aiCourseId) return;
+    const facts = [...state.funnelFacts.values()];
+    const counts = new Map(operationalSteps.map(([key]) => [key, 0]));
+    for (const fact of facts) {
+      const step = operationalStep(fact);
+      counts.set(step.key, counts.get(step.key) + 1);
+    }
+    $('funnelTitle').textContent = 'Paso actual del curso de IA';
+    $('funnelNote').textContent = 'Totales del curso en el periodo elegido. Cada persona se cuenta una sola vez; el anticipo aparta su lugar.';
+    const container = $('funnelRows');
+    container.dataset.mode = 'operativo';
+    container.replaceChildren();
+    const max = Math.max(1, ...counts.values());
+    for (const [key, label] of operationalSteps) {
+      const row = node('div', 'funnel-row');
+      row.dataset.stage = key;
+      row.append(node('span', '', label));
+      const track = node('div', 'funnel-track');
+      const fill = node('div', 'funnel-fill');
+      fill.style.width = `${counts.get(key) / max * 100}%`;
+      track.append(fill);
+      row.append(track, node('strong', '', number(counts.get(key))));
+      container.append(row);
+    }
+    const apartados = facts.filter(fact => Number(fact.monto_recibido_mxn) >= Number(fact.anticipo_minimo_mxn)).length;
+    const liquidados = facts.filter(fact => Number(fact.monto_recibido_mxn) >= Number(fact.costo_mxn)).length;
+    const votaron = facts.filter(fact => fact.voto_respondido_at).length;
+    const rates = $('conversionRates');
+    rates.replaceChildren();
+    for (const [label, value] of [['Lugares apartados', apartados], ['Votaron horarios', votaron], ['Liquidados', liquidados]]) {
+      const item = node('span');
+      item.append(node('strong', '', number(value)), document.createTextNode(` ${label.toLowerCase()}`));
+      rates.append(item);
+    }
+  }
 
   function message(id, text, kind = '') {
     const node = $(id);
@@ -120,6 +184,9 @@
     courseSelect.replaceChildren(new Option('Todos los cursos', ''));
     for (const course of data.cursos) courseSelect.add(new Option(course.nombre, course.id));
     courseSelect.value = current;
+    $('statusFilterLabel').hidden = courseSelect.value === aiCourseId;
+    $('funnelTitle').textContent = 'Embudo actual';
+    $('funnelNote').textContent = 'Las tasas describen el estado interno. En el curso de IA el paso operativo se calcula con contacto, monto recibido y votación.';
 
     const scheduleSelect = $('scheduleCourse');
     const scheduleCurrent = scheduleSelect.value;
@@ -128,6 +195,7 @@
     scheduleSelect.value = scheduleCurrent || data.cursos.find(course => course.nombre.startsWith('Agentes de IA'))?.id || '';
 
     const container = $('funnelRows');
+    delete container.dataset.mode;
     container.replaceChildren();
     const max = Math.max(1, ...stages.map(([key]) => Number(summary[key]) || 0));
     for (const [key, label] of stages) {
@@ -234,10 +302,13 @@
       if (paymentChoice === false) row.className = 'lead-priority';
       const person = node('td');
       person.append(node('strong', '', lead.nombre), node('small', '', lead.email));
-      const status = node('span', 'status-pill', stageNames[lead.estatus] || lead.estatus);
+      const fact = state.funnelFacts.get(lead.id);
+      const step = lead.curso_id === aiCourseId ? operationalStep(fact) : null;
+      const status = node('span', 'status-pill', step?.label || stageNames[lead.estatus] || lead.estatus);
       status.dataset.status = lead.estatus;
       const statusCell = node('td');
       statusCell.append(status);
+      if (step) statusCell.append(node('small', 'step-next', step.next));
       const contactCell = node('td', 'contact-status');
       const contacts = state.contactStates[lead.id] || {};
       contactCell.append(node('span', '', contacts.whatsapp_at
@@ -281,6 +352,9 @@
       payment.dataset.choice = paymentChoice === false ? 'full' : paymentChoice === true ? 'beca' : 'unknown';
       const paymentCell = node('td');
       paymentCell.append(payment);
+      if (fact) paymentCell.append(node('small', 'payment-detail',
+        fact.beca_pendiente ? 'Aporte por acordar' :
+          `Recibido: $${number(fact.monto_recibido_mxn)} / $${number(fact.costo_mxn)} MXN`));
       row.append(person, node('td', '', lead.curso), paymentCell, statusCell, contactCell, due,
         node('td', '', formatDateTime(lead.created_at)), actionCell);
       body.append(row);
@@ -310,10 +384,15 @@
       });
     if (request !== state.listRequest) return;
     const ids = data.filas.map(lead => lead.id);
-    const contacts = ids.length ? await rpc('crm_contacto_estados', { p_inscripcion_ids: ids }) : [];
+    const [contacts, facts] = await Promise.all([
+      ids.length ? rpc('crm_contacto_estados', { p_inscripcion_ids: ids }) : Promise.resolve([]),
+      rpc('crm_embudo_ia', { p_desde: base.p_desde, p_hasta: base.p_hasta }),
+    ]);
     if (request !== state.listRequest) return;
     state.contactStates = Object.fromEntries(contacts.map(item => [item.inscripcion_id, item]));
+    state.funnelFacts = new Map(facts.map(item => [item.id, item]));
     renderRows(data);
+    renderOperationalFunnel();
   }
 
   async function saveWhatsappConfirmation(lead, checkbox, button, draft) {
@@ -369,7 +448,7 @@
       const detail = node('div');
       detail.append(node('strong', '', payment.nombre), node('span', '',
         ` · $${number(payment.monto_mxn)} MXN · ${formatDateTime(payment.recibido_at)}`));
-      const button = node('button', 'secondary-button', 'Revisar comprobante');
+      const button = node('button', 'secondary-button', 'Ver ficha y registrar monto');
       button.type = 'button';
       button.addEventListener('click', () => openLead(payment));
       item.append(detail, button);
@@ -381,6 +460,7 @@
     message('dashboardStatus', 'Cargando datos…');
     try {
       await Promise.all([loadSummary(), loadRows(), loadPriorityCount(), loadPendingPayments()]);
+      renderOperationalFunnel();
       message('dashboardStatus', 'Datos actualizados.', 'success');
     } catch (error) {
       message('dashboardStatus', error.message, 'error');
@@ -442,6 +522,9 @@
     $('leadTitle').textContent = lead.nombre;
     $('leadCourse').textContent = lead.curso;
     $('leadCreated').textContent = formatDateTime(lead.created_at);
+    const step = lead.curso_id === aiCourseId ? operationalStep(state.funnelFacts.get(lead.id)) : null;
+    $('leadStep').textContent = step?.label || stageNames[lead.estatus] || lead.estatus;
+    $('leadNextAction').textContent = step?.next || 'Registrar el siguiente contacto';
     $('leadInstagram').textContent = lead.instagram || '—';
     $('leadLastContact').textContent = lead.ultimo_contacto || 'No registrado';
     setLink('leadEmail', lead.email, `mailto:${lead.email}`);
@@ -546,7 +629,12 @@
   $('loginForm').addEventListener('submit', signIn);
   $('logoutButton').addEventListener('click', signOut);
   $('refreshButton').addEventListener('click', refreshAll);
-  $('applyFilters').addEventListener('click', () => { state.offset = 0; refreshAll(); });
+  $('applyFilters').addEventListener('click', () => {
+    if ($('courseFilter').value === aiCourseId) $('statusFilter').value = '';
+    state.queue = null;
+    state.offset = 0;
+    refreshAll();
+  });
   $('statusFilter').addEventListener('change', () => { state.queue = null; state.offset = 0; loadRows().catch(error => message('dashboardStatus', error.message, 'error')); });
   $('pendingOnly').addEventListener('change', () => { state.queue = null; state.offset = 0; loadRows().catch(error => message('dashboardStatus', error.message, 'error')); });
   $('searchInput').addEventListener('input', debounce(() => { state.offset = 0; loadRows().catch(error => message('dashboardStatus', error.message, 'error')); }, 300));
