@@ -62,6 +62,28 @@ async function admin(request: Request): Promise<boolean> {
   return response.ok
 }
 
+async function notifyNewReceipt(paymentId: string, amount: number): Promise<void> {
+  const key = Deno.env.get('RESEND_API_KEY')
+  const from = Deno.env.get('CARTOFUNK_ALERT_FROM')
+  if (!key || !from) {
+    console.warn('Aviso por correo sin configurar para comprobante', paymentId)
+    return
+  }
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    signal: AbortSignal.timeout(8_000),
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json',
+      'Idempotency-Key': `comprobante-curso/${paymentId}` },
+    body: JSON.stringify({
+      from,
+      to: ['cartografunk@gmail.com'],
+      subject: `Comprobante de $${amount} MXN por revisar · Cartografunk`,
+      text: `Recibiste un comprobante de $${amount} MXN para el curso de agentes de IA.\n\nRevísalo en https://cartografunk.com/crm. No confirmes el pago hasta cotejar la transferencia.`,
+    }),
+  })
+  if (!response.ok) throw new Error(`Aviso por correo HTTP ${response.status}`)
+}
+
 Deno.serve(async (request) => {
   const options = preflight(request, 'POST, OPTIONS')
   if (options) return options
@@ -119,9 +141,10 @@ Deno.serve(async (request) => {
         'x-upsert': 'false' }, body: file,
     })
     if (!uploaded.ok) throw new Error(`Carga HTTP ${uploaded.status}`)
+    const paymentId = crypto.randomUUID()
     try {
       await rest('/rest/v1/crm_pagos', 'POST', JSON.stringify({
-        inscripcion_id: entry.id, monto_mxn: amount, comprobante_path: path,
+        id: paymentId, inscripcion_id: entry.id, monto_mxn: amount, comprobante_path: path,
       }), 'application/json')
     } catch (error) {
       await fetch(`${url}/storage/v1/object/${BUCKET}/${path}`, {
@@ -129,6 +152,8 @@ Deno.serve(async (request) => {
       }).catch(() => {})
       throw error
     }
+    try { await notifyNewReceipt(paymentId, amount) }
+    catch (error) { console.error('No se pudo avisar del comprobante', error) }
     return json(request, { recibido: true,
       mensaje: 'Recibí tu comprobante. Revisaré la transferencia antes de confirmar tu lugar.' })
   } catch (error) {

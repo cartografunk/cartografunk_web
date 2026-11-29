@@ -61,3 +61,15 @@ secrets ni `supabase/.env.secrets`.
 La ubicación pública se calcula en PostGIS con una cuadrícula de 150 m en
 UTM 13N (EPSG:32613), y vuelve a WGS84 (EPSG:4326) para el mapa. La ubicación
 exacta, la referencia de calle y el contacto permanecen privados.
+
+## Avisos de comprobantes de cursos
+
+`comprobante-curso` registra cada comprobante aunque falle el aviso por correo.
+El CRM muestra los pendientes mediante `crm_pagos_pendientes`; solo la cuenta
+administradora puede consultar esa función. Para recibir también un correo en
+`cartografunk@gmail.com`, verifica `cartografunk.com` como dominio de envío en
+Resend y configura los secrets `RESEND_API_KEY` y `CARTOFUNK_ALERT_FROM`
+(por ejemplo, `Cartografunk <avisos@cartografunk.com>`). Nunca guardes la clave
+en el repositorio. Cada comprobante nuevo genera un aviso con monto y enlace
+al CRM, sin adjuntar ni exponer el archivo. Los comprobantes anteriores a esta
+configuración aparecen en el panel pero no generan un correo retroactivo.

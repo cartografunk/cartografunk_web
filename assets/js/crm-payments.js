@@ -61,6 +61,7 @@
     const cost = Number(data.costo_mxn) || 1500;
     const minimum = Number(data.anticipo_minimo_mxn) || 450;
     const pendingScholarship = data.solicita_beca && !data.beca_aprobada;
+    if (selected) selected.paymentReady = paid >= minimum;
     $('paymentSummary').textContent = pendingScholarship
       ? `Beca pendiente · Aporte propuesto: ${money(data.aporte_mxn)}`
       : `Costo acordado: ${money(cost)} · Verificado: ${money(paid)} · Saldo: ${money(Math.max(0, cost - paid))}` +
@@ -69,7 +70,9 @@
     $('scholarshipAmount').textContent = pendingScholarship
       ? `La persona propuso pagar ${money(data.aporte_mxn)}. Aprueba la beca antes de enviar el enlace de pago.` : '';
     $('copyPaymentLink').hidden = pendingScholarship || paid >= minimum;
-    $('openPaymentWhatsapp').hidden = pendingScholarship || paid >= minimum;
+    $('openPaymentWhatsapp').hidden = pendingScholarship;
+    $('openPaymentWhatsapp').textContent = paid >= minimum
+      ? 'Abrir WhatsApp con votación de horarios' : 'Abrir WhatsApp con mensaje de pago';
     $('copyPaymentLink').textContent = data.solicita_beca ? 'Copiar mensaje de beca aprobada' : 'Copiar mensaje de anticipo';
     const container = $('paymentEntries');
     container.replaceChildren();
@@ -246,7 +249,8 @@
     buttons.forEach(button => { button.disabled = true; });
     status('Preparando mensaje…');
     try {
-      const text = await preparePaymentMessage(person);
+      const text = person.paymentReady && openWhatsapp
+        ? await prepareStageMessage(person) : await preparePaymentMessage(person);
       if (tab) {
         tab.location.href = `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
         document.dispatchEvent(new CustomEvent('crm:whatsapp-opened', { detail: { id: person.id } }));

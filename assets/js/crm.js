@@ -357,10 +357,30 @@
     $('priorityFullPrice').textContent = number(data.total);
   }
 
+  async function loadPendingPayments() {
+    const pending = await rpc('crm_pagos_pendientes', {});
+    const panel = $('paymentAlerts');
+    const list = $('paymentAlertList');
+    panel.hidden = pending.length === 0;
+    $('paymentAlertCount').textContent = `${number(pending.length)} pendiente${pending.length === 1 ? '' : 's'}`;
+    list.replaceChildren();
+    for (const payment of pending) {
+      const item = node('div', 'payment-alert-item');
+      const detail = node('div');
+      detail.append(node('strong', '', payment.nombre), node('span', '',
+        ` · $${number(payment.monto_mxn)} MXN · ${formatDateTime(payment.recibido_at)}`));
+      const button = node('button', 'secondary-button', 'Revisar comprobante');
+      button.type = 'button';
+      button.addEventListener('click', () => openLead(payment));
+      item.append(detail, button);
+      list.append(item);
+    }
+  }
+
   async function refreshAll() {
     message('dashboardStatus', 'Cargando datos…');
     try {
-      await Promise.all([loadSummary(), loadRows(), loadPriorityCount()]);
+      await Promise.all([loadSummary(), loadRows(), loadPriorityCount(), loadPendingPayments()]);
       message('dashboardStatus', 'Datos actualizados.', 'success');
     } catch (error) {
       message('dashboardStatus', error.message, 'error');
@@ -439,7 +459,7 @@
     $('historyList').replaceChildren(node('li', '', 'Cargando historial…'));
     $('leadDialog').showModal();
     document.dispatchEvent(new CustomEvent('crm:lead', { detail: { id: lead.id, curso: lead.curso,
-      nombre: lead.nombre, whatsapp: lead.whatsapp,
+      curso_id: lead.curso_id, estatus: lead.estatus, nombre: lead.nombre, whatsapp: lead.whatsapp,
       solicitaBeca: lead.respuestas?.solicita_beca === true,
       aporteMxn: Number(lead.respuestas?.aporte_mxn) } }));
     try { await loadHistory(lead.id); }
@@ -578,6 +598,11 @@
     if (state.selected) loadHistory(state.selected.id).catch(() => {});
     refreshAll();
   });
+
+  setInterval(() => {
+    if (state.session && !document.hidden) loadPendingPayments().catch(error =>
+      message('dashboardStatus', error.message, 'error'));
+  }, 60_000);
 
   window.CARTOGRAFUNK_CRM = Object.freeze({ rpc, accessToken });
 
