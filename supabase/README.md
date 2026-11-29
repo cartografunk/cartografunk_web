@@ -62,14 +62,19 @@ La ubicación pública se calcula en PostGIS con una cuadrícula de 150 m en
 UTM 13N (EPSG:32613), y vuelve a WGS84 (EPSG:4326) para el mapa. La ubicación
 exacta, la referencia de calle y el contacto permanecen privados.
 
-## Avisos de comprobantes de cursos
+## Avisos del CRM
 
-`comprobante-curso` registra cada comprobante aunque falle el aviso por correo.
-El CRM muestra los pendientes mediante `crm_pagos_pendientes`; solo la cuenta
-administradora puede consultar esa función. Para recibir también un correo en
-`cartografunk@gmail.com`, verifica `cartografunk.com` como dominio de envío en
-Resend y configura los secrets `RESEND_API_KEY` y `CARTOFUNK_ALERT_FROM`
-(por ejemplo, `Cartografunk <avisos@cartografunk.com>`). Nunca guardes la clave
-en el repositorio. Cada comprobante nuevo genera un aviso con monto y enlace
-al CRM, sin adjuntar ni exponer el archivo. Los comprobantes anteriores a esta
-configuración aparecen en el panel pero no generan un correo retroactivo.
+El curso de IA encola un aviso por registro, cambio de respuestas, comprobante
+cargado, voto de horarios, monto recibido, grupo confirmado y seguimiento.
+Excluye las actividades de WhatsApp y la aprobación automática de beca, que ya
+se indica en el aviso inicial. Los eventos quedan en `private.crm_avisos` y se
+reintentan cada cinco minutos; el panel muestra cuántos correos siguen en cola.
+Los cambios anteriores a esta migración no generan correos retroactivos.
+
+Para activar el envío a `cartografunk@gmail.com`, verifica el subdominio
+`mail.cartografunk.com` en Resend y configura los secrets de Supabase
+`RESEND_API_KEY` y `CARTOFUNK_ALERT_FROM`. El segundo debe ser
+`Cartografunk <avisos@mail.cartografunk.com>`. Guarda la clave directamente en
+Edge Function Secrets; nunca en el repositorio. La función `avisos-crm` usa
+una clave restringida al dominio, y el ID de cada evento como clave de
+idempotencia. La carga de comprobantes continúa aunque el correo falle.

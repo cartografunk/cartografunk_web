@@ -36,6 +36,7 @@ textarea{min-height:105px;resize:vertical}
 .page-heading p:last-child{color:var(--muted);margin-bottom:0}
 .scope-note{padding:.8rem 1rem;margin-bottom:1.3rem;border-left:4px solid #7897b9;background:#eaf1f8;color:#354a61;font-size:.88rem}
 .payment-alerts{margin-bottom:1.25rem;border-color:#e5b2a7;background:var(--alert-bg)}
+.email-alerts{margin-bottom:1.25rem}
 .payment-alerts .panel-heading{align-items:center}
 .payment-alerts .panel-heading strong{color:var(--alert)}
 .payment-alert-list{display:grid;gap:.5rem}

@@ -460,10 +460,20 @@
     }
   }
 
+  async function loadEmailAlerts() {
+    const data = await rpc('crm_avisos_estado', {});
+    const pending = Number(data.pendientes) || 0;
+    const failed = Number(data.con_error) || 0;
+    $('emailAlertCount').textContent = `${number(pending)} pendiente${pending === 1 ? '' : 's'}`;
+    $('emailAlertStatus').textContent = pending
+      ? `${number(data.enviados)} enviados desde que se activó el registro. ${number(pending)} en cola${failed ? `; ${number(failed)} con error de envío` : ''}. Los avisos quedan guardados para reintentar.`
+      : `${number(data.enviados)} enviados desde que se activó el registro. No hay avisos en cola.`;
+  }
+
   async function refreshAll() {
     message('dashboardStatus', 'Cargando datos…');
     try {
-      await Promise.all([loadSummary(), loadRows(), loadPriorityCount(), loadPendingPayments()]);
+      await Promise.all([loadSummary(), loadRows(), loadPriorityCount(), loadPendingPayments(), loadEmailAlerts()]);
       renderOperationalFunnel();
       message('dashboardStatus', 'Datos actualizados.', 'success');
     } catch (error) {

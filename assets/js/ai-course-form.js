@@ -54,7 +54,8 @@
     const data = new FormData(form);
     const value = name => String(data.get(name) || '').trim();
     const age = Number(value('edad'));
-    const amount = scholarship.checked ? Number(value('aporte_mxn')) : null;
+    const requestedScholarship = scholarship.checked;
+    const amount = requestedScholarship ? Number(value('aporte_mxn')) : null;
     if (!Number.isInteger(age) || age < 1 || age > 120 ||
         (scholarship.checked && (!Number.isInteger(amount) || amount < 1 || amount > 1499 || !value('propuesta_intercambio')))) {
       status.textContent = 'Revisa tu edad y, si solicitas beca, el monto y tu propuesta.';
@@ -95,7 +96,11 @@
       form.reset();
       updateScholarshipFields();
       status.dataset.state = 'success';
-      status.textContent = '¡Registro recibido! Te contactaremos con los detalles. Si solicitaste beca, revisaremos tu propuesta contigo.';
+      status.textContent = requestedScholarship
+        ? amount > 500
+          ? '¡Registro recibido! Tu beca quedó aprobada. Te contactaremos para coordinar el pago y los horarios.'
+          : '¡Registro recibido! Revisaremos tu propuesta de beca y te contactaremos.'
+        : '¡Registro recibido! Te contactaremos con los detalles de pago y horarios.';
       button.textContent = 'Registro enviado';
     } catch (error) {
       status.dataset.state = 'error';

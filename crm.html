@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
   <title>Inscripciones · Cartografunk</title>
   <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-  <link rel="stylesheet" href="/assets/css/crm.css?v=9">
+  <link rel="stylesheet" href="/assets/css/crm.css?v=10">
 </head>
 <body>
   <header class="topbar">
@@ -42,6 +42,11 @@
       </div>
 
       <div class="scope-note" role="note">Las cifras describen el estado actual de las inscripciones. El historial de actividades empieza desde la puesta en marcha de este panel; no reconstruye contactos anteriores.</div>
+
+      <section class="panel email-alerts" aria-labelledby="emailAlertsTitle">
+        <div class="panel-heading"><h2 id="emailAlertsTitle">Avisos por correo</h2><strong id="emailAlertCount">—</strong></div>
+        <p id="emailAlertStatus" class="panel-note" role="status">Cargando estado de los avisos…</p>
+      </section>
 
       <section id="paymentAlerts" class="panel payment-alerts" aria-labelledby="paymentAlertsTitle" hidden>
         <div class="panel-heading"><h2 id="paymentAlertsTitle">Comprobantes nuevos</h2><strong id="paymentAlertCount"></strong></div>
@@ -192,7 +197,7 @@
   </dialog>
 
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/crm.js?v=11"></script>
+  <script src="/assets/js/crm.js?v=12"></script>
   <script src="/assets/js/crm-schedule.js?v=4"></script>
   <script src="/assets/js/crm-payments.js?v=7"></script>
 </body>
