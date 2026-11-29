@@ -18,7 +18,7 @@
   const operationalSteps = [
     ['sin_contacto', 'Primer contacto pendiente', 'Enviar primer WhatsApp'],
     ['beca_pendiente', 'Beca por decidir', 'Resolver solicitud de beca'],
-    ['espera_pago', 'Esperando anticipo', 'Dar seguimiento al pago'],
+    ['espera_pago', 'Esperando pago', 'Dar seguimiento al pago'],
     ['comprobante_pendiente', 'Comprobante nuevo', 'Registrar el dinero recibido'],
     ['apartado', 'Lugar apartado', 'Enviar votación de horarios'],
     ['voto_recibido', 'Votó horarios', 'Armar propuesta de grupo'],
@@ -37,8 +37,9 @@
       : Number(fact.comprobantes_pendientes) > 0 ? 'comprobante_pendiente'
       : fact.beca_pendiente ? 'beca_pendiente'
       : fact.contactado ? 'espera_pago' : 'sin_contacto';
-    const [, label, next] = operationalSteps.find(([name]) => name === key);
-    return { key, label, next };
+    const index = operationalSteps.findIndex(([name]) => name === key);
+    const [, label, next] = operationalSteps[index];
+    return { key, number: index + 1, label, next };
   }
 
   function renderOperationalFunnel() {
@@ -55,10 +56,10 @@
     container.dataset.mode = 'operativo';
     container.replaceChildren();
     const max = Math.max(1, ...counts.values());
-    for (const [key, label] of operationalSteps) {
+    for (const [index, [key, label]] of operationalSteps.entries()) {
       const row = node('div', 'funnel-row');
       row.dataset.stage = key;
-      row.append(node('span', '', label));
+      row.append(node('span', '', `${index + 1}. ${label}`));
       const track = node('div', 'funnel-track');
       const fill = node('div', 'funnel-fill');
       fill.style.width = `${counts.get(key) / max * 100}%`;
@@ -304,11 +305,14 @@
       person.append(node('strong', '', lead.nombre), node('small', '', lead.email));
       const fact = state.funnelFacts.get(lead.id);
       const step = lead.curso_id === aiCourseId ? operationalStep(fact) : null;
-      const status = node('span', 'status-pill', step?.label || stageNames[lead.estatus] || lead.estatus);
+      const status = node('span', 'status-pill', step
+        ? `${step.number}. ${step.label}` : stageNames[lead.estatus] || lead.estatus);
       status.dataset.status = lead.estatus;
       const statusCell = node('td');
       statusCell.append(status);
-      if (step) statusCell.append(node('small', 'step-next', step.next));
+      if (step) statusCell.append(
+        node('small', 'step-next', `Estado CRM: ${stageNames[lead.estatus] || lead.estatus}`),
+        node('small', 'step-next', `Sigue: ${step.next}`));
       const contactCell = node('td', 'contact-status');
       const contacts = state.contactStates[lead.id] || {};
       contactCell.append(node('span', '', contacts.whatsapp_at
@@ -523,8 +527,11 @@
     $('leadCourse').textContent = lead.curso;
     $('leadCreated').textContent = formatDateTime(lead.created_at);
     const step = lead.curso_id === aiCourseId ? operationalStep(state.funnelFacts.get(lead.id)) : null;
-    $('leadStep').textContent = step?.label || stageNames[lead.estatus] || lead.estatus;
-    $('leadNextAction').textContent = step?.next || 'Registrar el siguiente contacto';
+    $('leadStep').textContent = step
+      ? `${step.number}. ${step.label}` : stageNames[lead.estatus] || lead.estatus;
+    $('leadNextAction').textContent = step
+      ? `Estado CRM: ${stageNames[lead.estatus] || lead.estatus} · Sigue: ${step.next}`
+      : 'Registrar el siguiente contacto';
     $('leadInstagram').textContent = lead.instagram || '—';
     $('leadLastContact').textContent = lead.ultimo_contacto || 'No registrado';
     setLink('leadEmail', lead.email, `mailto:${lead.email}`);
