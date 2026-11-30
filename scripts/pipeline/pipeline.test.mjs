@@ -89,7 +89,7 @@ test('beca aprobada pide su aporte y la votación espera pago verificado', async
         respuestas: { solicita_beca: true, aporte_mxn: 300 }, beca_aprobada: true, pago_comprobado: false },
     ];
     await fs.writeFile(input, JSON.stringify({ inscripciones: people }));
-    await fs.writeFile(details, JSON.stringify({ inscripciones: people.map(row => ({ id: row.id,
+    await fs.writeFile(details, JSON.stringify({ cierre_at: '2026-12-07T02:00:00Z', inscripciones: people.map(row => ({ id: row.id,
       enlace_pago: `https://example.invalid/pago#${row.id}`,
       enlace_personal: `https://example.invalid/horarios#${row.id}` })) }));
     for (const kind of ['beca-aprobada', 'votacion']) {

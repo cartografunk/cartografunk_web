@@ -1,0 +1,13 @@
+Hola {{nombre}}, buen día 🤠
+
+Ya se están armando los grupos del curso de IA y hay {{n_horarios}}:
+
+{{grupos}}
+
+Tres sesiones, mismo horario cada semana
+
+Para apartar tu lugar y elegir horario se cubre un anticipo de {{anticipo}} (el resto lo puedes completar antes de la última sesión): {{enlace}}
+
+Cierro la elección el {{cierre_texto}}
+
+Si ya no te interesa, dime sin pena y te dejo para la próxima

@@ -32,14 +32,18 @@ async function enrollment(token: string): Promise<Enrollment | null> {
   const scholarship = rows[0].respuestas?.solicita_beca === true
   const contribution = Number(rows[0].respuestas?.aporte_mxn)
   if (scholarship && (!rows[0].beca_aprobada || !Number.isInteger(contribution) || contribution < 1 || contribution >= 1500)) return null
-  return { id, cost: scholarship ? contribution : 1500, minimum: scholarship ? contribution : 450,
+  const cost = scholarship ? contribution : 1500
+  return { id, cost, minimum: Math.ceil(cost * 0.3),
     scholarship, received: Number(rows[0].monto_recibido_mxn) || 0 }
 }
 
-async function paymentStatus(id: string, cost: number, received: number) {
+async function paymentStatus(id: string, cost: number, received: number, minimum: number) {
   const rows = await rest<Array<{ monto_mxn: number; estado: string }>>(
     `/rest/v1/crm_pagos?select=monto_mxn,estado&inscripcion_id=eq.${id}`)
-  return { verificado_mxn: received, saldo_mxn: Math.max(0, cost - received),
+  const votes = received >= minimum ? await rest<Array<{ token: string }>>(
+    `/rest/v1/crm_disponibilidad?select=token&inscripcion_id=eq.${id}&limit=1`) : []
+  return { declarado_mxn: received, saldo_mxn: Math.max(0, cost - received),
+    voto_token: votes[0]?.token ?? null,
     comprobantes_en_revision: rows.filter(row => row.estado === 'pendiente').length,
     comprobantes_totales: rows.length }
 }
@@ -94,7 +98,7 @@ Deno.serve(async (request) => {
         if (!account || !/^\d{18}$/.test(account)) throw new Error('Cuenta de transferencia no configurada')
         return json(request, { cuenta_transferencia: account, costo_mxn: entry.cost,
           anticipo_sugerido_mxn: entry.minimum, beca_aprobada: entry.scholarship,
-          ...(await paymentStatus(entry.id, entry.cost, entry.received)) })
+          ...(await paymentStatus(entry.id, entry.cost, entry.received, entry.minimum)) })
       }
       return json(request, { error: 'Acción inválida.' }, 400)
     }
@@ -108,8 +112,8 @@ Deno.serve(async (request) => {
     const file = form.get('comprobante')
     if (!(file instanceof File) || !validAmount(amount, entry.cost) || !await validReceipt(file))
       return json(request, { error: 'Monto o archivo inválido. Usa JPG, PNG o PDF de hasta 5 MB.' }, 400)
-    const current = await paymentStatus(entry.id, entry.cost, entry.received)
-    if (current.comprobantes_en_revision >= 3 || current.comprobantes_totales >= 10 || !validAmount(amount, current.saldo_mxn))
+    const current = await paymentStatus(entry.id, entry.cost, entry.received, entry.minimum)
+    if (current.comprobantes_totales >= 10 || !validAmount(amount, current.saldo_mxn))
       return json(request, { error: 'Ya hay comprobantes en revisión o el monto excede el saldo.' }, 400)
     const { url, key } = serviceConfig()
     const path = `${entry.id}/${crypto.randomUUID()}.${MIME[file.type]}`
@@ -129,8 +133,18 @@ Deno.serve(async (request) => {
       }).catch(() => {})
       throw error
     }
-    return json(request, { recibido: true,
-      mensaje: 'Recibí tu comprobante. Te confirmaré el lugar cuando registre la transferencia.' })
+    let voteToken: string | null = null
+    try {
+      const updated = await enrollment(String(form.get('token')))
+      const next = updated && await paymentStatus(entry.id, entry.cost, updated.received, entry.minimum)
+      voteToken = next?.voto_token ?? null
+    } catch (error) {
+      console.error('Comprobante guardado; no se pudo consultar el enlace de votación', error)
+    }
+    return json(request, { recibido: true, voto_token: voteToken,
+      mensaje: voteToken
+        ? 'Recibí tu comprobante y apartaste tu lugar. Ya puedes elegir horarios.'
+        : 'Recibí tu comprobante. Puedes completar el anticipo para elegir horarios.' })
   } catch (error) {
     console.error('Error en comprobante-curso', error)
     return json(request, { error: 'No pudimos completar la solicitud. Intenta más tarde.' }, 503)

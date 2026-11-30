@@ -17,6 +17,17 @@ function render(template, values) {
   }).trim();
 }
 
+function closingText(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new Error('Falta cierre_at válido para la votación');
+  const options = { timeZone: 'America/Mexico_City' };
+  const day = new Intl.DateTimeFormat('en-US', { ...options, day: 'numeric' }).format(date);
+  const month = new Intl.DateTimeFormat('es-MX', { ...options, month: 'long' }).format(date);
+  const hour = new Intl.DateTimeFormat('en-US', { ...options, hour: 'numeric', hour12: true })
+    .format(date).toLowerCase().replaceAll('.', '');
+  return `${day} de ${month} a las ${hour}`;
+}
+
 function report(people) {
   const since = Date.now() - 7 * 86400000;
   const rows = ['A', 'B'].map(variante => {
@@ -80,6 +91,7 @@ async function main() {
       const text = render(template, { ...person, ...detail, curso: COURSE_TITLE,
         cuenta_transferencia: process.env.CARTOFUNK_TRANSFER_ACCOUNT,
         aporte_mxn: person.respuestas?.aporte_mxn,
+        cierre_texto: kind === 'votacion' ? closingText(confirmed.cierre_at) : null,
         plazo: args.plazo, numero_sesion: detail.numero_sesion });
       const rawPhone = String(person.whatsapp || '').replace(/\D/g, '');
       const phone = rawPhone.length === 10 ? `52${rawPhone}` : rawPhone;

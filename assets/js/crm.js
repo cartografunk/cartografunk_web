@@ -13,13 +13,14 @@
   const stageNames = Object.fromEntries(stages);
   const state = { session: null, summary: null, rows: [], totalRows: 0, offset: 0,
     limit: 50, queue: null, selected: null, listRequest: 0, contactStates: {},
-    contactDrafts: new Map(), savingContacts: new Set(), funnelFacts: new Map() };
+    contactDrafts: new Map(), contactDraftKinds: new Map(), savingContacts: new Set(), funnelFacts: new Map(),
+    scheduleConfig: null };
 
   const operationalSteps = [
     ['sin_contacto', 'Primer contacto pendiente', 'Enviar primer WhatsApp'],
     ['beca_pendiente', 'Beca por decidir', 'Resolver solicitud de beca'],
     ['espera_pago', 'Esperando pago', 'Dar seguimiento al pago'],
-    ['comprobante_pendiente', 'Comprobante nuevo', 'Registrar el dinero recibido'],
+    ['comprobante_pendiente', 'Comprobante nuevo', 'Revisar comprobante y saldo'],
     ['apartado', 'Lugar apartado', 'Enviar votación de horarios'],
     ['voto_recibido', 'Votó horarios', 'Armar propuesta de grupo'],
     ['grupo_confirmado', 'Grupo confirmado', 'Preparar sesiones y Meet'],
@@ -51,7 +52,7 @@
       counts.set(step.key, counts.get(step.key) + 1);
     }
     $('funnelTitle').textContent = 'Paso actual del curso de IA';
-    $('funnelNote').textContent = 'Totales del curso en el periodo elegido. Cada persona se cuenta una sola vez; el anticipo aparta su lugar.';
+    $('funnelNote').textContent = 'Totales del curso en el periodo elegido. Cada persona se cuenta una sola vez; el anticipo declarado con comprobante habilita la votación.';
     const container = $('funnelRows');
     container.dataset.mode = 'operativo';
     container.replaceChildren();
@@ -319,6 +320,9 @@
         ? `WhatsApp: ${formatDateTime(contacts.whatsapp_at)}` : 'WhatsApp: sin registrar'));
       contactCell.append(node('span', '', contacts.correo_at
         ? `Correo: ${formatDateTime(contacts.correo_at)}` : 'Correo: sin registrar'));
+      if (contacts.toque_1_at || contacts.toque_2_at || contacts.toque_3_at)
+        contactCell.append(node('span', '', `Seguimiento IA: ${
+          contacts.toque_3_at ? 'toque 3' : contacts.toque_2_at ? 'toque 2' : 'toque 1'}`));
       const closed = lead.estatus === 'completado' || lead.estatus === 'perdido';
       const due = node('td', !closed && lead.proximo_contacto_at && new Date(lead.proximo_contacto_at) < new Date()
         ? 'due-overdue' : 'due-unscheduled', closed ? 'Cerrado' : formatDateTime(lead.proximo_contacto_at));
@@ -333,6 +337,21 @@
         const whatsapp = node('button', 'text-button', 'WhatsApp con mensaje ↗');
         whatsapp.type = 'button';
         whatsapp.setAttribute('aria-label', `Preparar mensaje de WhatsApp para ${lead.nombre}`);
+        if (lead.curso_id === aiCourseId && fact &&
+          Number(fact.monto_recibido_mxn) < Number(fact.anticipo_minimo_mxn) &&
+          !fact.beca_pendiente && contacts.toque_1_at && state.scheduleConfig) {
+          const close = Date.parse(state.scheduleConfig.cierre_at);
+          const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+            year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+          const lastDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+            year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(close - 86400000));
+          const firstDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+            year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(contacts.toque_1_at));
+          const due = !contacts.toque_3_at && Date.now() < close &&
+            ((today === lastDay && firstDay < today) || (!contacts.toque_2_at &&
+              Date.now() >= Date.parse(contacts.toque_1_at) + 48 * 3600000));
+          if (!due) { whatsapp.disabled = true; whatsapp.textContent = 'Seguimiento al día'; }
+        }
         whatsapp.addEventListener('click', () => document.dispatchEvent(new CustomEvent('crm:whatsapp', {
           detail: { lead, button: whatsapp },
         })));
@@ -358,7 +377,7 @@
       paymentCell.append(payment);
       if (fact) paymentCell.append(node('small', 'payment-detail',
         fact.beca_pendiente ? 'Aporte por acordar' :
-          `Recibido: $${number(fact.monto_recibido_mxn)} / $${number(fact.costo_mxn)} MXN`));
+          `Declarado: $${number(fact.monto_recibido_mxn)} / $${number(fact.costo_mxn)} MXN`));
       row.append(person, node('td', '', lead.curso), paymentCell, statusCell, contactCell, due,
         node('td', '', formatDateTime(lead.created_at)), actionCell);
       body.append(row);
@@ -388,13 +407,15 @@
       });
     if (request !== state.listRequest) return;
     const ids = data.filas.map(lead => lead.id);
-    const [contacts, facts] = await Promise.all([
+    const [contacts, facts, scheduleConfig] = await Promise.all([
       ids.length ? rpc('crm_contacto_estados', { p_inscripcion_ids: ids }) : Promise.resolve([]),
       rpc('crm_embudo_ia', { p_desde: base.p_desde, p_hasta: base.p_hasta }),
+      rpc('crm_config_ia', {}),
     ]);
     if (request !== state.listRequest) return;
     state.contactStates = Object.fromEntries(contacts.map(item => [item.inscripcion_id, item]));
     state.funnelFacts = new Map(facts.map(item => [item.id, item]));
+    state.scheduleConfig = scheduleConfig;
     renderRows(data);
     renderOperationalFunnel();
   }
@@ -403,6 +424,7 @@
     if (state.savingContacts.has(lead.id)) return;
     if (!checkbox.checked) {
       state.contactDrafts.delete(lead.id);
+      state.contactDraftKinds.delete(lead.id);
       draft.hidden = true;
       message('dashboardStatus', `No se registró un WhatsApp enviado a ${lead.nombre}.`);
       if (state.selected?.id === lead.id) message('paymentActionStatus', 'No se registró el envío.');
@@ -417,11 +439,14 @@
         p_inscripcion_id: lead.id,
         p_estatus: lead.estatus === 'interesado' ? 'contactado' : lead.estatus,
         p_tipo: 'whatsapp',
-        p_nota: 'WhatsApp enviado desde el panel de inscripciones.',
+        p_nota: state.contactDraftKinds.has(lead.id)
+          ? `Seguimiento IA: ${state.contactDraftKinds.get(lead.id).replace('_', ' ')}`
+          : 'WhatsApp enviado desde el panel de inscripciones.',
         p_proximo_contacto_at: nextContact,
       });
       if (lead.estatus === 'interesado') lead.estatus = 'contactado';
       state.contactDrafts.delete(lead.id);
+      state.contactDraftKinds.delete(lead.id);
       await refreshAll();
       if (state.selected?.id === lead.id) await loadHistory(lead.id);
       $('paymentWhatsappConfirm').hidden = true;
@@ -670,6 +695,7 @@
   document.addEventListener('crm:whatsapp-opened', event => {
     const id = event.detail.id;
     state.contactDrafts.set(id, true);
+    if (event.detail.kind) state.contactDraftKinds.set(id, event.detail.kind);
     const row = [...$('leadsBody').querySelectorAll('tr')].find(item => item.dataset.leadId === id);
     if (row) {
       const draft = row.querySelector('.whatsapp-confirm');

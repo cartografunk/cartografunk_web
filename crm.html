@@ -74,7 +74,7 @@
           <div class="panel-heading"><h2 id="funnelTitle">Embudo actual</h2><span>Personas por paso</span></div>
           <div id="funnelRows" class="funnel-rows"></div>
           <div id="conversionRates" class="conversion-rates"></div>
-          <p id="funnelNote" class="panel-note">Cada persona aparece en un solo paso. El dinero recibido y la votación determinan el avance del curso de IA.</p>
+          <p id="funnelNote" class="panel-note">Cada persona aparece en un solo paso. El monto declarado con comprobante y la votación determinan el avance del curso de IA.</p>
         </section>
         <section class="panel" aria-labelledby="priorityTitle">
           <div class="panel-heading"><h2 id="priorityTitle">Qué atender ahora</h2><span>Cola de trabajo</span></div>
@@ -113,6 +113,8 @@
             <label>Duración por sesión <select id="scheduleDuration"><option value="120">2 horas (aprox.)</option><option value="150">2 horas y media (con margen)</option></select></label>
           </div>
           <div id="scheduleGroups" class="schedule-groups"></div>
+          <p id="scheduleConfirmed" class="panel-note"></p>
+          <button id="scheduleConfirm" class="secondary-button" type="button" hidden>Confirmar horarios propuestos para los mensajes</button>
           <button id="copyAgenda" class="secondary-button" type="button" hidden>Copiar agenda para Google Calendar</button>
           <h3>Enlaces individuales</h3>
           <p class="panel-note">Abre WhatsApp para compartir cada enlace. El mensaje queda listo para que tú lo revises y envíes.</p>
@@ -156,12 +158,12 @@
       <h3 id="paymentsTitle">Pagos y comprobantes</h3>
       <p id="paymentSummary">Cargando pagos…</p>
       <div id="receivedAmountBox" class="received-amount" hidden>
-        <label for="receivedAmount">Total que entró a la cuenta (MXN)</label>
+        <label for="receivedAmount">Corregir total tras revisar la cuenta (MXN)</label>
         <div class="received-amount-controls">
           <input id="receivedAmount" type="number" min="0" step="1" inputmode="numeric">
           <button id="saveReceivedAmount" class="secondary-button" type="button">Guardar total recibido</button>
         </div>
-        <p>Escribe el total acumulado, no sólo este comprobante. Los archivos no suman dinero automáticamente.</p>
+        <p>Los comprobantes nuevos suman el importe declarado. Si no coincide con el banco, escribe aquí el total acumulado real.</p>
       </div>
       <div id="scholarshipApproval" hidden>
         <p id="scholarshipAmount"></p>
@@ -198,7 +200,7 @@
 
   <script src="/assets/js/supabase-config.js"></script>
   <script src="/assets/js/crm.js?v=12"></script>
-  <script src="/assets/js/crm-schedule.js?v=5"></script>
-  <script src="/assets/js/crm-payments.js?v=9"></script>
+  <script src="/assets/js/crm-schedule.js?v=6"></script>
+  <script src="/assets/js/crm-payments.js?v=10"></script>
 </body>
 </html>

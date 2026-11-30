@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const money = value => `$${new Intl.NumberFormat('es-MX').format(Number(value) || 0)} MXN`;
   let selected = null;
+  const preparedKinds = new Map();
 
   function status(text, kind = '') {
     $('paymentActionStatus').textContent = text;
@@ -21,7 +22,7 @@
     const response = await fetch(`/templates/${name}.txt?v=3`, { cache: 'no-store' });
     if (!response.ok) throw new Error('No se pudo cargar la plantilla de mensaje.');
     return (await response.text()).replace(/{{([a-z_]+)}}/g, (_, key) => {
-      if (!values[key]) throw new Error(`Falta ${key} en la plantilla.`);
+      if (values[key] == null) throw new Error(`Falta ${key} en la plantilla.`);
       return values[key];
     }).trim();
   }
@@ -44,13 +45,13 @@
 
   function render(data) {
     const paid = Number(data.recibido_mxn) || 0;
-    const cost = Number(data.costo_mxn) || 1500;
-    const minimum = Number(data.anticipo_minimo_mxn) || 450;
+    const cost = Number(data.costo_mxn);
+    const minimum = Number(data.anticipo_minimo_mxn);
     const pendingScholarship = data.solicita_beca && !data.beca_aprobada;
     if (selected) selected.paymentReady = paid >= minimum;
     $('paymentSummary').textContent = pendingScholarship
       ? `Beca pendiente · Aporte propuesto: ${money(data.aporte_mxn)}`
-      : `Costo acordado: ${money(cost)} · Recibido: ${money(paid)} · Saldo: ${money(Math.max(0, cost - paid))}` +
+      : `Costo acordado: ${money(cost)} · Declarado: ${money(paid)} · Saldo: ${money(Math.max(0, cost - paid))}` +
         (paid >= cost ? ' · Liquidado' : paid >= minimum ? ' · Lugar apartado' : ' · Anticipo pendiente');
     $('receivedAmountBox').hidden = pendingScholarship;
     $('receivedAmount').max = cost;
@@ -80,7 +81,7 @@
       view.addEventListener('click', () => preview(payment.id).catch(error => status(error.message, 'error')));
       actions.append(view);
       if (payment.estado === 'pendiente') card.append(node('p',
-        'Comprobante recibido. Al guardar el total que entró a la cuenta, quedará archivado como respaldo.'));
+        'Comprobante recibido. El monto declarado ya cuenta para el anticipo; revisa el banco y corrige el saldo si hace falta.'));
       else if (payment.nota_revision) card.append(node('p', payment.nota_revision));
       card.append(actions);
       container.append(card);
@@ -121,14 +122,14 @@
     }
     const button = $('saveReceivedAmount');
     button.disabled = true;
-    status('Guardando el total recibido…');
+    status('Corrigiendo el total…');
     try {
       await crm.rpc('crm_registrar_total_recibido', {
         p_inscripcion_id: selected.id, p_total_mxn: amount, p_nota: null,
       });
       await load(selected.id);
       document.dispatchEvent(new Event('crm:payment-updated'));
-      status('Total recibido guardado. Los comprobantes quedaron como respaldo.', 'success');
+      status('Total corregido. Los comprobantes quedaron como respaldo.', 'success');
     } catch (error) { status(error.message, 'error'); }
     finally { button.disabled = false; }
   });
@@ -152,32 +153,84 @@
     finally { button.disabled = false; }
   });
 
-  async function preparePaymentMessage(person) {
+  async function preparePaymentMessage(person, data) {
     const token = await crm.rpc('crm_enlace_pago', { p_inscripcion_id: person.id });
+    if (!token) throw new Error('Esta persona no tiene enlace individual de pago. Revisa su inscripción.');
     const link = `${location.origin}/pago#${token}`;
     const response = await fetch(`${config.url}/functions/v1/comprobante-curso`, {
       method: 'POST', headers: { apikey: config.publishableKey,
         'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'status', token }),
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'No se pudo preparar el mensaje.');
-    const values = { nombre: person.nombre, curso: person.curso,
-      aporte_mxn: String(person.aporteMxn),
-      cuenta_transferencia: data.cuenta_transferencia, enlace_pago: link };
-    return template(person.solicitaBeca ? 'beca_aprobada' : 'primer_contacto_a', values);
+    const payment = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payment.error || 'No se pudo preparar el mensaje.');
+    const cost = Number(payment.costo_mxn);
+    const minimum = Number(payment.anticipo_sugerido_mxn);
+    if (!Number.isInteger(cost) || cost < 1 || !Number.isInteger(minimum) || minimum !== Math.ceil(cost * 0.3))
+      throw new Error('No hay un precio final y anticipo claros. El mensaje de cobro está bloqueado.');
+    if (Number(payment.declarado_mxn) >= minimum)
+      throw new Error('Esta persona ya tiene el anticipo registrado. No corresponde un mensaje de cobro.');
+
+    const scheduleConfig = await crm.rpc('crm_config_ia', {});
+    const close = new Date(scheduleConfig.cierre_at);
+    if (!Number.isFinite(close.getTime())) throw new Error('No está configurado el cierre de la votación.');
+    if (Date.now() >= close.getTime()) throw new Error('Ya cerró la elección de horarios.');
+    const invitations = await crm.rpc('crm_invitaciones_horario', {
+      p_curso_id: person.curso_id, p_generar: false,
+    });
+    const blocks = { '09': '9–11 am', '12': '12–2 pm', '16': '4–6 pm', '19': '7–9 pm' };
+    const days = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+    const slots = (scheduleConfig.bloques_confirmados || []).filter(option =>
+      invitations.some(voter => voter.pago_habilitado && voter.respondio_at && voter.opciones.includes(option)));
+    if (!slots.length) throw new Error('Confirma al menos un horario con una persona elegible en «Votación y grupos» antes de enviar este mensaje.');
+    const groupLines = slots.map(option => {
+      const [day, hour] = option.split('-');
+      return `${days[Number(day) - 1]} ${blocks[hour]}`;
+    });
+    if (groupLines.some(line => line.includes('undefined')))
+      throw new Error('Hay un horario confirmado inválido. Revísalo en «Votación y grupos».');
+    const contacts = await crm.rpc('crm_contacto_estados', { p_inscripcion_ids: [person.id] });
+    const history = contacts[0] || {};
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const closeDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(close);
+    const previousDay = new Date(close.getTime() - 24 * 60 * 60 * 1000);
+    const lastCallDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(previousDay);
+    let kind;
+    if (history.toque_3_at) throw new Error('El último aviso ya quedó registrado para esta persona.');
+    const firstDay = history.toque_1_at && new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(history.toque_1_at));
+    if (today === lastCallDay && history.toque_1_at && firstDay < today) kind = 'toque_3';
+    else if (!history.toque_1_at) kind = 'toque_1';
+    else if (!history.toque_2_at && Date.now() >= new Date(history.toque_1_at).getTime() + 48 * 60 * 60 * 1000) kind = 'toque_2';
+    else throw new Error('Aún no corresponde otro mensaje de cobro para esta persona.');
+    if (today >= closeDay) throw new Error('Ya cerró la elección de horarios.');
+    const month = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', month: 'long' }).format(close);
+    const closeDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', day: 'numeric' }).format(close);
+    const closeHour = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', hour: 'numeric', hour12: true }).format(close).toLowerCase().replace(':00', '').replaceAll('.', '');
+    const values = { nombre: person.nombre, anticipo: `$${new Intl.NumberFormat('es-MX').format(minimum)}`,
+      enlace: link, n_horarios: slots.length === 1 ? 'un horario' : slots.length === 2 ? 'dos horarios' : `${slots.length} horarios`,
+      grupos: groupLines.join('\n'), cierre_texto: `${closeDate} de ${month} a las ${closeHour}`,
+      linea_apuntados: invitations.some(voter => voter.pago_habilitado && (voter.respondio_at || voter.token))
+        ? 'Ya hay gente apuntada, así que se va armando bien\n\n' : '' };
+    preparedKinds.set(person.id, kind);
+    return template(kind === 'toque_1' && payment.beca_aprobada ? 'toque_1_beca' : kind, values);
   }
 
   async function prepareStageMessage(lead) {
+    preparedKinds.delete(lead.id);
     const values = { nombre: lead.nombre, curso: lead.curso };
     if (!lead.curso.startsWith('Agentes de IA') || ['completado', 'perdido'].includes(lead.estatus))
       return template('seguimiento_curso', values);
 
     const data = await crm.rpc('crm_pagos_detalle', { p_inscripcion_id: lead.id });
     const paid = Number(data.verificado_mxn) || 0;
-    const minimum = Number(data.anticipo_minimo_mxn) || 450;
+    const minimum = Number(data.anticipo_minimo_mxn);
     if (paid >= minimum) {
-      if (Date.now() >= Date.parse('2026-12-07T02:00:00Z'))
+      const config = await crm.rpc('crm_config_ia', {});
+      if (Date.now() >= Date.parse(config.cierre_at))
         return template('seguimiento_curso', values);
       const invitations = await crm.rpc('crm_invitaciones_horario', {
         p_curso_id: lead.curso_id, p_generar: true,
@@ -187,10 +240,15 @@
       if (!invitation?.token) throw new Error('No se pudo preparar el enlace de votación.');
       return template('votacion_horarios', {
         ...values, enlace_personal: `${location.origin}/horarios#${invitation.token}`,
+        cierre_texto: (() => {
+          const date = new Date(config.cierre_at);
+          const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', day: 'numeric' }).format(date);
+          const month = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', month: 'long' }).format(date);
+          const hour = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', hour: 'numeric', hour12: true }).format(date).toLowerCase().replaceAll('.', '');
+          return `${day} de ${month} a las ${hour}`;
+        })(),
       });
     }
-    if (data.pagos.some(payment => payment.estado === 'pendiente'))
-      return template('comprobante_en_revision', values);
     if (data.solicita_beca && !data.beca_aprobada)
       return template('acuse_beca', values);
     if (data.pagos[0]?.estado === 'rechazado') {
@@ -199,8 +257,7 @@
         ...values, enlace_pago: `${location.origin}/pago#${token}`,
       });
     }
-    return preparePaymentMessage({ ...values, id: lead.id,
-      solicitaBeca: data.solicita_beca, aporteMxn: data.aporte_mxn });
+    return preparePaymentMessage({ ...values, id: lead.id, curso_id: lead.curso_id }, data);
   }
 
   function tableStatus(text, kind = '') {
@@ -223,7 +280,8 @@
     try {
       const message = await prepareStageMessage(lead);
       tab.location.href = `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(message)}`;
-      document.dispatchEvent(new CustomEvent('crm:whatsapp-opened', { detail: { id: lead.id } }));
+      document.dispatchEvent(new CustomEvent('crm:whatsapp-opened', { detail: { id: lead.id,
+        kind: preparedKinds.get(lead.id) || null } }));
       tableStatus(`Borrador abierto para ${lead.nombre}. Si lo enviaste, deja la palomita y pulsa «Guardar estado».`, 'success');
     } catch (error) {
       tab.close();
@@ -248,11 +306,11 @@
     buttons.forEach(button => { button.disabled = true; });
     status('Preparando mensaje…');
     try {
-      const text = person.paymentReady && openWhatsapp
-        ? await prepareStageMessage(person) : await preparePaymentMessage(person);
+      const text = await prepareStageMessage(person);
       if (tab) {
         tab.location.href = `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
-        document.dispatchEvent(new CustomEvent('crm:whatsapp-opened', { detail: { id: person.id } }));
+        document.dispatchEvent(new CustomEvent('crm:whatsapp-opened', { detail: { id: person.id,
+          kind: preparedKinds.get(person.id) || null } }));
         status('WhatsApp abierto con el mensaje listo. Si lo enviaste, guarda el estado.', 'success');
       } else {
         await navigator.clipboard.writeText(text);

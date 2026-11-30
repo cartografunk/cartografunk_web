@@ -1,0 +1,3 @@
+Qué onda {{nombre}} 🤠 por si se te pasó el mensaje, te dejo tu enlace para apartar lugar en el curso de IA con el anticipo de {{anticipo}}: {{enlace}}
+
+{{linea_apuntados}}Cierro el {{cierre_texto}}

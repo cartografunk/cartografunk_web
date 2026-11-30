@@ -4,7 +4,7 @@ Gracias por tu pago. Te comparto una votación rápida para organizar las 3 sesi
 
 Marca todos los horarios en los que podrías asistir 📝
 
-Ayúdame respondiendo antes del 29 de noviembre a las 20:00 (hora CDMX):
+Ayúdame respondiendo antes del {{cierre_texto}} (hora CDMX):
 
 {{enlace_personal}}
 

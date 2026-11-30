@@ -10,7 +10,7 @@
   ];
   const noSlots = document.getElementById('noSlots');
   const recommended = (day, hour) => day <= 5 ? hour === '19' : ['09', '12', '16'].includes(hour);
-  const closingTime = Date.parse('2026-12-07T02:00:00Z');
+  let closingTime;
 
   function setStatus(text, state = '') {
     status.textContent = text;
@@ -91,6 +91,13 @@
       return;
     }
     try {
+      const configuration = await rpc('crm_config_ia', {});
+      closingTime = Date.parse(configuration.cierre_at);
+      if (!Number.isFinite(closingTime)) throw new Error('No se pudo consultar la fecha límite.');
+      const deadline = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City',
+        day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(closingTime));
+      document.getElementById('voteDeadline').textContent =
+        `Ayúdanos a cerrar los grupos: responde antes del ${deadline} (hora de Ciudad de México). Después te escribiremos con tu grupo.`;
       const data = await rpc('ver_horarios', { p_token: token });
       document.getElementById('courseName').textContent = data.curso;
       document.getElementById('availabilityComment').value = data.comentario || '';
@@ -115,7 +122,7 @@
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (Date.now() >= closingTime) {
+    if (!closingTime || Date.now() >= closingTime) {
       form.hidden = true;
       setStatus('La votación ya cerró. Te escribiremos con tu grupo.', 'error');
       return;

@@ -4,7 +4,7 @@
   const rpc = (name, body) => window.CARTOGRAFUNK_CRM.rpc(name, body);
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const blocks = { '09': '09:00–11:00', '12': '12:00–14:00', '16': '16:00–18:00', '19': '19:00–21:00' };
-  const state = { invitations: [], groups: [], courseName: '', voteTemplate: '' };
+  const state = { invitations: [], groups: [], confirmed: [], courseName: '', voteTemplate: '' };
   const today = new Intl.DateTimeFormat('sv-SE', { year: 'numeric', month: '2-digit',
     day: '2-digit', timeZone: 'America/Mexico_City' }).format(new Date());
   $('scheduleStart').min = today;
@@ -23,6 +23,15 @@
 
   function pollUrl(token) {
     return `${location.origin}/horarios#${token}`;
+  }
+
+  function closingText(value) {
+    const date = new Date(value);
+    const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', day: 'numeric' }).format(date);
+    const month = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', month: 'long' }).format(date);
+    const hour = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', hour: 'numeric', hour12: true })
+      .format(date).toLowerCase().replaceAll('.', '');
+    return `${day} de ${month} a las ${hour}`;
   }
 
   function scheduleFor(startDate, dayNumber) {
@@ -86,6 +95,13 @@
     const withoutSlots = responded.length - withSlots.length;
     const proposal = proposeGroups(invitations);
     state.groups = proposal.groups;
+    $('scheduleConfirmed').textContent = state.confirmed.length
+      ? `Horarios confirmados para mensajes: ${state.confirmed.map(option => {
+        const [day, hour] = option.split('-');
+        return `${days[Number(day) - 1]} ${blocks[hour]}`;
+      }).join(' · ')}`
+      : 'Aún no hay horarios confirmados para anunciar por WhatsApp.';
+    $('scheduleConfirm').hidden = !proposal.groups.length;
 
     const awaitingPayment = state.invitations.length - invitations.length;
     $('scheduleOverview').textContent = `${invitations.length} personas con acceso · ${responded.length} respondieron · ${pending} pendientes` +
@@ -178,6 +194,9 @@
       state.invitations = await rpc('crm_invitaciones_horario', {
         p_curso_id: courseId, p_generar: generate,
       });
+      const config = await rpc('crm_config_ia', {});
+      state.voteTemplate = state.voteTemplate.replace('{{cierre_texto}}', closingText(config.cierre_at));
+      state.confirmed = config.bloques_confirmados || [];
       $('scheduleResults').hidden = false;
       renderInvitations();
       renderGroups();
@@ -207,6 +226,19 @@
 
   $('scheduleLoad').addEventListener('click', () => load(false));
   $('scheduleGenerate').addEventListener('click', () => load(true));
+  $('scheduleConfirm').addEventListener('click', async () => {
+    const options = state.groups.map(group => group.option);
+    if (!options.length) return;
+    const button = $('scheduleConfirm');
+    button.disabled = true;
+    try {
+      await rpc('crm_confirmar_bloques_ia', { p_bloques: options });
+      state.confirmed = options;
+      renderGroups();
+      status('Horarios confirmados. Ya pueden anunciarse en los mensajes.', 'success');
+    } catch (error) { status(error.message, 'error'); }
+    finally { button.disabled = false; }
+  });
   $('scheduleStart').addEventListener('change', renderGroups);
   $('scheduleDuration').addEventListener('change', renderGroups);
   $('copyAgenda').addEventListener('click', async () => {
