@@ -79,7 +79,9 @@ async function draft(lead, detail, options = {}) {
   assert.equal(url.hostname, 'api.whatsapp.com');
   assert.equal(url.pathname, '/send');
   assert.equal(url.searchParams.get('phone'), '525555555555');
-  return { message: url.searchParams.get('text'), error: null };
+  return { message: url.searchParams.get('text'), error: null,
+    buttonText: element('openPaymentWhatsapp').textContent,
+    followupState: element('paymentFollowupState').textContent };
 }
 
 const lead = { id: 'lead', nombre: 'Ana', curso: course, curso_id: 'course',
@@ -154,7 +156,7 @@ test('el recordatorio funciona aunque todavía no haya grupos confirmados', asyn
 });
 
 test('la ficha permite insistir antes de 48 horas sin horarios confirmados', async () => {
-  const { message, error } = await draft(lead, { verificado_mxn: 0, recibido_mxn: 0,
+  const { message, error, buttonText, followupState } = await draft(lead, { verificado_mxn: 0, recibido_mxn: 0,
     costo_mxn: 900, anticipo_minimo_mxn: 270, solicita_beca: true,
     beca_aprobada: true, aporte_mxn: 900, pagos: [] },
     { modal: true, slots: [], contacts: { toque_1_at: '2026-11-30T11:00:00Z' },
@@ -162,6 +164,8 @@ test('la ficha permite insistir antes de 48 horas sin horarios confirmados', asy
   assert.equal(error, null, error);
   assert.match(message, /por si se te pasó/);
   assert.match(message, /anticipo de \$270/);
+  assert.match(buttonText, /Insistir ahora · toque 2/);
+  assert.match(followupState, /Toque 1 de 3 enviado/);
 });
 
 test('el 5 de diciembre ofrece el último aviso una sola vez', async () => {

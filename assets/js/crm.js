@@ -449,6 +449,7 @@
       state.contactDrafts.delete(lead.id);
       state.contactDraftKinds.delete(lead.id);
       await refreshAll();
+      document.dispatchEvent(new CustomEvent('crm:whatsapp-saved', { detail: { id: lead.id } }));
       if (state.selected?.id === lead.id) await loadHistory(lead.id);
       $('paymentWhatsappConfirm').hidden = true;
       message('dashboardStatus', `WhatsApp enviado a ${lead.nombre} registrado en el historial.`, 'success');

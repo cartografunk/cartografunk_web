@@ -43,7 +43,7 @@
     } catch (error) { if (tab) tab.close(); throw error; }
   }
 
-  function render(data, contact = {}) {
+  function render(data, contact = {}, scheduleConfig = {}) {
     const paid = Number(data.recibido_mxn) || 0;
     const cost = Number(data.costo_mxn);
     const minimum = Number(data.anticipo_minimo_mxn);
@@ -59,11 +59,33 @@
     $('scholarshipApproval').hidden = !pendingScholarship;
     $('scholarshipAmount').textContent = pendingScholarship
       ? `La persona propuso pagar ${money(data.aporte_mxn)}. Aprueba la beca antes de enviar el enlace de pago.` : '';
-    $('copyPaymentLink').hidden = pendingScholarship || paid >= minimum;
+    $('copyPaymentLink').hidden = pendingScholarship || paid >= minimum || Boolean(contact.toque_3_at);
     $('openPaymentWhatsapp').hidden = pendingScholarship;
-    $('openPaymentWhatsapp').textContent = paid >= minimum
-      ? 'Abrir WhatsApp con votación de horarios'
-      : contact.toque_1_at ? 'Insistir por WhatsApp' : 'Abrir WhatsApp con mensaje de pago';
+    const close = Date.parse(scheduleConfig.cierre_at);
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const lastDay = Number.isFinite(close) && new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(close - 86400000));
+    if (contact.toque_2_at && today !== lastDay) $('copyPaymentLink').hidden = true;
+    const dueSecond = contact.toque_1_at && Date.now() >= Date.parse(contact.toque_1_at) + 48 * 3600000;
+    let followupLabel;
+    if (pendingScholarship) followupLabel = 'Beca pendiente de decisión';
+    else if (paid >= minimum) followupLabel = 'Anticipo registrado · siguiente paso: votación de horarios';
+    else if (contact.toque_3_at) followupLabel = 'Toque 3 de 3 enviado · seguimiento cerrado';
+    else if (contact.toque_2_at) followupLabel = `Toque 2 de 3 enviado · último aviso el ${
+      new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City',
+        day: 'numeric', month: 'long' }).format(new Date(close - 86400000))}`;
+    else if (contact.toque_1_at) followupLabel = `Toque 1 de 3 enviado · recordatorio ${
+      dueSecond ? 'disponible' : 'programado 48 horas después del envío'}`;
+    else followupLabel = 'Toque 1 de 3 pendiente';
+    $('paymentFollowupState').textContent = followupLabel;
+    $('openPaymentWhatsapp').textContent = paid >= minimum ? 'Abrir WhatsApp con votación de horarios'
+      : contact.toque_3_at ? 'Último aviso enviado'
+      : contact.toque_2_at ? today === lastDay ? 'Enviar último aviso · toque 3' : 'Último aviso pendiente'
+      : contact.toque_1_at ? dueSecond ? 'Enviar recordatorio · toque 2' : 'Insistir ahora · toque 2'
+      : 'Enviar primer mensaje · toque 1';
+    $('openPaymentWhatsapp').disabled = !pendingScholarship && paid < minimum &&
+      (Boolean(contact.toque_3_at) || Boolean(contact.toque_2_at && today !== lastDay));
     $('copyPaymentLink').textContent = contact.toque_1_at && paid < minimum
       ? 'Copiar recordatorio de pago'
       : data.solicita_beca ? 'Copiar mensaje de beca aprobada' : 'Copiar mensaje de anticipo';
@@ -92,11 +114,12 @@
   }
 
   async function load(id) {
-    const [data, contacts] = await Promise.all([
+    const [data, contacts, scheduleConfig] = await Promise.all([
       crm.rpc('crm_pagos_detalle', { p_inscripcion_id: id }),
       crm.rpc('crm_contacto_estados', { p_inscripcion_ids: [id] }),
+      crm.rpc('crm_config_ia', {}),
     ]);
-    if (selected?.id === id) render(data, contacts[0]);
+    if (selected?.id === id) render(data, contacts[0], scheduleConfig);
   }
 
   document.addEventListener('crm:lead', async event => {
@@ -118,6 +141,9 @@
     $('receivedAmountBox').hidden = true;
     try { await load(selected.id); }
     catch (error) { status(error.message, 'error'); }
+  });
+  document.addEventListener('crm:whatsapp-saved', event => {
+    if (selected?.id === event.detail.id) load(selected.id).catch(error => status(error.message, 'error'));
   });
 
   $('saveReceivedAmount').addEventListener('click', async () => {
