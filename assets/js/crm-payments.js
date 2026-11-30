@@ -19,7 +19,7 @@
   }
 
   async function template(name, values) {
-    const response = await fetch(`/templates/${name}.txt?v=3`, { cache: 'no-store' });
+    const response = await fetch(`/templates/${name}.txt?v=4`, { cache: 'no-store' });
     if (!response.ok) throw new Error('No se pudo cargar la plantilla de mensaje.');
     return (await response.text()).replace(/{{([a-z_]+)}}/g, (_, key) => {
       if (values[key] == null) throw new Error(`Falta ${key} en la plantilla.`);
@@ -247,6 +247,7 @@
     const values = { nombre: person.nombre, anticipo: `$${new Intl.NumberFormat('es-MX').format(minimum)}`,
       enlace: link, n_horarios: slots.length === 1 ? 'un horario' : slots.length === 2 ? 'dos horarios' : `${slots.length} horarios`,
       grupos: groupLines.join('\n'), cierre_texto: `${closeDate} de ${month} a las ${closeHour}`,
+      linea_grupos: slots.length ? `Los horarios disponibles son:\n${groupLines.join('\n')}\n\n` : '',
       linea_apuntados: invitations.some(voter => voter.pago_habilitado && (voter.respondio_at || voter.token))
         ? 'Ya hay gente apuntada, así que se va armando bien\n\n' : '' };
     preparedKinds.set(person.id, kind);

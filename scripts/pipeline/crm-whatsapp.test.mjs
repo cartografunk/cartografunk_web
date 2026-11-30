@@ -144,6 +144,7 @@ test('después de 48 horas ofrece toque 2 sólo una vez', async () => {
     solicita_beca: false, beca_aprobada: false, pagos: [] },
   { contacts: { toque_1_at: '2026-11-27T12:00:00Z' } });
   assert.match(message, /por si se te pasó/);
+  assert.match(message, /Los horarios disponibles son:\njueves 7–9 pm\nsábado 4–6 pm/);
 });
 
 test('el recordatorio funciona aunque todavía no haya grupos confirmados', async () => {
@@ -152,7 +153,7 @@ test('el recordatorio funciona aunque todavía no haya grupos confirmados', asyn
     { slots: [], contacts: { toque_1_at: '2026-11-27T12:00:00Z' } });
   assert.equal(error, null, error);
   assert.match(message, /por si se te pasó/);
-  assert.doesNotMatch(message, /horarios:\n/);
+  assert.doesNotMatch(message, /Los horarios disponibles son:/);
 });
 
 test('la ficha permite insistir antes de 48 horas sin horarios confirmados', async () => {
