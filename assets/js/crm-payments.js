@@ -19,12 +19,44 @@
   }
 
   async function template(name, values) {
-    const response = await fetch(`/templates/${name}.txt?v=4`, { cache: 'no-store' });
+    const response = await fetch(`/templates/${name}.txt?v=5`, { cache: 'no-store' });
     if (!response.ok) throw new Error('No se pudo cargar la plantilla de mensaje.');
     return (await response.text()).replace(/{{([a-z_]+)}}/g, (_, key) => {
       if (values[key] == null) throw new Error(`Falta ${key} en la plantilla.`);
       return values[key];
     }).trim();
+  }
+
+  function tentativeSlots(invitations) {
+    const voters = invitations.filter(person => person.pago_habilitado && person.respondio_at && person.opciones?.length);
+    if (!voters.length) return [];
+    let best = null;
+    for (let mask = 1; mask < 128; mask++) {
+      const days = Array.from({ length: 7 }, (_, index) => index + 1)
+        .filter(day => mask & (1 << (day - 1)));
+      if (best && days.length > best.days.length) continue;
+      if (!voters.every(person => person.opciones.some(option => days.includes(Number(option[0]))))) continue;
+      const remaining = new Set(voters.map(person => person.inscripcion_id));
+      const slots = [];
+      while (remaining.size) {
+        const candidates = [...new Set(voters.flatMap(person => person.opciones))]
+          .filter(option => days.includes(Number(option[0])))
+          .map(option => ({ option, people: voters.filter(person =>
+            remaining.has(person.inscripcion_id) && person.opciones.includes(option)) }))
+          .filter(candidate => candidate.people.length)
+          .sort((a, b) => b.people.length - a.people.length ||
+            b.people.filter(person => person.precio_completo).length -
+              a.people.filter(person => person.precio_completo).length ||
+            a.option.localeCompare(b.option));
+        if (!candidates.length) break;
+        slots.push(candidates[0].option);
+        candidates[0].people.forEach(person => remaining.delete(person.inscripcion_id));
+      }
+      if (remaining.size) continue;
+      if (!best || days.length < best.days.length ||
+        (days.length === best.days.length && slots.length < best.slots.length)) best = { days, slots };
+    }
+    return best?.slots || [];
   }
 
   async function preview(id) {
@@ -214,11 +246,14 @@
     const days = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
     const slots = (scheduleConfig.bloques_confirmados || []).filter(option =>
       invitations.some(voter => voter.pago_habilitado && voter.respondio_at && voter.opciones.includes(option)));
-    const groupLines = slots.map(option => {
+    const proposedSlots = slots.length ? slots : tentativeSlots(invitations);
+    const slotLabel = option => {
       const [day, hour] = option.split('-');
       return `${days[Number(day) - 1]} ${blocks[hour]}`;
-    });
-    if (groupLines.some(line => line.includes('undefined')))
+    };
+    const groupLines = slots.map(slotLabel);
+    const proposedLines = proposedSlots.map(slotLabel);
+    if (proposedLines.some(line => line.includes('undefined')))
       throw new Error('Hay un horario confirmado inválido. Revísalo en «Votación y grupos».');
     const contacts = await crm.rpc('crm_contacto_estados', { p_inscripcion_ids: [person.id] });
     const history = contacts[0] || {};
@@ -247,7 +282,7 @@
     const values = { nombre: person.nombre, anticipo: `$${new Intl.NumberFormat('es-MX').format(minimum)}`,
       enlace: link, n_horarios: slots.length === 1 ? 'un horario' : slots.length === 2 ? 'dos horarios' : `${slots.length} horarios`,
       grupos: groupLines.join('\n'), cierre_texto: `${closeDate} de ${month} a las ${closeHour}`,
-      linea_grupos: slots.length ? `Los horarios disponibles son:\n${groupLines.join('\n')}\n\n` : '',
+      linea_grupos: proposedSlots.length ? `${slots.length ? 'Los horarios disponibles son' : 'Horarios tentativos que estamos armando'}:\n${proposedLines.join('\n')}\n\n` : '',
       linea_apuntados: invitations.some(voter => voter.pago_habilitado && (voter.respondio_at || voter.token))
         ? 'Ya hay gente apuntada, así que se va armando bien\n\n' : '' };
     preparedKinds.set(person.id, kind);

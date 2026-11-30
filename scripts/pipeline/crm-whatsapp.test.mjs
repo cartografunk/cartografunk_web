@@ -144,16 +144,31 @@ test('después de 48 horas ofrece toque 2 sólo una vez', async () => {
     solicita_beca: false, beca_aprobada: false, pagos: [] },
   { contacts: { toque_1_at: '2026-11-27T12:00:00Z' } });
   assert.match(message, /por si se te pasó/);
+  assert.match(message, /🤠/);
   assert.match(message, /Los horarios disponibles son:\njueves 7–9 pm\nsábado 4–6 pm/);
 });
 
-test('el recordatorio funciona aunque todavía no haya grupos confirmados', async () => {
+test('el recordatorio anuncia grupos tentativos si todavía no se confirmaron', async () => {
   const { message, error } = await draft(lead, { verificado_mxn: 0, anticipo_minimo_mxn: 450,
     solicita_beca: false, beca_aprobada: false, pagos: [] },
     { slots: [], contacts: { toque_1_at: '2026-11-27T12:00:00Z' } });
   assert.equal(error, null, error);
   assert.match(message, /por si se te pasó/);
   assert.doesNotMatch(message, /Los horarios disponibles son:/);
+  assert.match(message, /Horarios tentativos que estamos armando:\njueves 7–9 pm\nsábado 4–6 pm/);
+});
+
+test('la propuesta tentativa minimiza días distintos', async () => {
+  const { message } = await draft(lead, { verificado_mxn: 0, anticipo_minimo_mxn: 450,
+    solicita_beca: false, beca_aprobada: false, pagos: [] },
+    { slots: [], contacts: { toque_1_at: '2026-11-27T12:00:00Z' }, invitations: [
+      { inscripcion_id: 'voter1', pago_habilitado: true, respondio_at: '2026-11-29T12:00:00Z',
+        opciones: ['4-19', '5-19'] },
+      { inscripcion_id: 'voter2', pago_habilitado: true, respondio_at: '2026-11-29T12:00:00Z',
+        opciones: ['6-16'] },
+    ] });
+  assert.match(message, /Horarios tentativos que estamos armando:\njueves 7–9 pm\nsábado 4–6 pm/);
+  assert.doesNotMatch(message, /viernes 7–9 pm/);
 });
 
 test('la ficha permite insistir antes de 48 horas sin horarios confirmados', async () => {
