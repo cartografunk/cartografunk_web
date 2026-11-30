@@ -14,13 +14,14 @@ async function draft(lead, detail, options = {}) {
   const tabs = [];
   const element = id => {
     if (!elements.has(id)) elements.set(id, {
-      dataset: {}, addEventListener() {}, replaceChildren() {}, hidden: false,
+      dataset: {}, handlers: new Map(), addEventListener(name, fn) { this.handlers.set(name, fn); }, replaceChildren() {}, hidden: false,
       textContent: '', disabled: false,
     });
     return elements.get(id);
   };
   const context = {
-    document: { getElementById: element, addEventListener(name, listener) { listeners.set(name, listener); },
+    document: { getElementById: element, createElement() { return { append() {}, addEventListener() {}, textContent: '' }; },
+      addEventListener(name, listener) { listeners.set(name, listener); },
       dispatchEvent(event) { listeners.get(event.type)?.(event); } },
     CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
     window: {
@@ -67,9 +68,12 @@ async function draft(lead, detail, options = {}) {
   };
   vm.runInNewContext(source, context);
   const button = { disabled: false };
-  await listeners.get('crm:whatsapp')({ detail: { lead, button } });
+  if (options.modal) {
+    await listeners.get('crm:lead')({ detail: lead });
+    await element('openPaymentWhatsapp').handlers.get('click')();
+  } else await listeners.get('crm:whatsapp')({ detail: { lead, button } });
   assert.equal(tabs.length, 1);
-  if (tabs[0].closed) return { error: element('dashboardStatus').textContent };
+  if (tabs[0].closed) return { error: element(options.modal ? 'paymentActionStatus' : 'dashboardStatus').textContent };
   assert.equal(button.disabled, false);
   const url = new URL(tabs[0].location.href);
   assert.equal(url.hostname, 'api.whatsapp.com');
@@ -138,6 +142,26 @@ test('después de 48 horas ofrece toque 2 sólo una vez', async () => {
     solicita_beca: false, beca_aprobada: false, pagos: [] },
   { contacts: { toque_1_at: '2026-11-27T12:00:00Z' } });
   assert.match(message, /por si se te pasó/);
+});
+
+test('el recordatorio funciona aunque todavía no haya grupos confirmados', async () => {
+  const { message, error } = await draft(lead, { verificado_mxn: 0, anticipo_minimo_mxn: 450,
+    solicita_beca: false, beca_aprobada: false, pagos: [] },
+    { slots: [], contacts: { toque_1_at: '2026-11-27T12:00:00Z' } });
+  assert.equal(error, null, error);
+  assert.match(message, /por si se te pasó/);
+  assert.doesNotMatch(message, /horarios:\n/);
+});
+
+test('la ficha permite insistir antes de 48 horas sin horarios confirmados', async () => {
+  const { message, error } = await draft(lead, { verificado_mxn: 0, recibido_mxn: 0,
+    costo_mxn: 900, anticipo_minimo_mxn: 270, solicita_beca: true,
+    beca_aprobada: true, aporte_mxn: 900, pagos: [] },
+    { modal: true, slots: [], contacts: { toque_1_at: '2026-11-30T11:00:00Z' },
+      payment: { costo_mxn: 900, anticipo_sugerido_mxn: 270, declarado_mxn: 0, beca_aprobada: true } });
+  assert.equal(error, null, error);
+  assert.match(message, /por si se te pasó/);
+  assert.match(message, /anticipo de \$270/);
 });
 
 test('el 5 de diciembre ofrece el último aviso una sola vez', async () => {

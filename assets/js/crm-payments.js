@@ -43,7 +43,7 @@
     } catch (error) { if (tab) tab.close(); throw error; }
   }
 
-  function render(data) {
+  function render(data, contact = {}) {
     const paid = Number(data.recibido_mxn) || 0;
     const cost = Number(data.costo_mxn);
     const minimum = Number(data.anticipo_minimo_mxn);
@@ -62,8 +62,11 @@
     $('copyPaymentLink').hidden = pendingScholarship || paid >= minimum;
     $('openPaymentWhatsapp').hidden = pendingScholarship;
     $('openPaymentWhatsapp').textContent = paid >= minimum
-      ? 'Abrir WhatsApp con votación de horarios' : 'Abrir WhatsApp con mensaje de pago';
-    $('copyPaymentLink').textContent = data.solicita_beca ? 'Copiar mensaje de beca aprobada' : 'Copiar mensaje de anticipo';
+      ? 'Abrir WhatsApp con votación de horarios'
+      : contact.toque_1_at ? 'Insistir por WhatsApp' : 'Abrir WhatsApp con mensaje de pago';
+    $('copyPaymentLink').textContent = contact.toque_1_at && paid < minimum
+      ? 'Copiar recordatorio de pago'
+      : data.solicita_beca ? 'Copiar mensaje de beca aprobada' : 'Copiar mensaje de anticipo';
     const container = $('paymentEntries');
     container.replaceChildren();
     if (!data.pagos.length) { container.append(node('p', 'Aún no hay comprobantes.')); return; }
@@ -89,8 +92,11 @@
   }
 
   async function load(id) {
-    const data = await crm.rpc('crm_pagos_detalle', { p_inscripcion_id: id });
-    if (selected?.id === id) render(data);
+    const [data, contacts] = await Promise.all([
+      crm.rpc('crm_pagos_detalle', { p_inscripcion_id: id }),
+      crm.rpc('crm_contacto_estados', { p_inscripcion_ids: [id] }),
+    ]);
+    if (selected?.id === id) render(data, contacts[0]);
   }
 
   document.addEventListener('crm:lead', async event => {
@@ -153,7 +159,7 @@
     finally { button.disabled = false; }
   });
 
-  async function preparePaymentMessage(person, data) {
+  async function preparePaymentMessage(person, data, { allowEarlyReminder = false } = {}) {
     const token = await crm.rpc('crm_enlace_pago', { p_inscripcion_id: person.id });
     if (!token) throw new Error('Esta persona no tiene enlace individual de pago. Revisa su inscripción.');
     const link = `${location.origin}/pago#${token}`;
@@ -182,7 +188,6 @@
     const days = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
     const slots = (scheduleConfig.bloques_confirmados || []).filter(option =>
       invitations.some(voter => voter.pago_habilitado && voter.respondio_at && voter.opciones.includes(option)));
-    if (!slots.length) throw new Error('Confirma al menos un horario con una persona elegible en «Votación y grupos» antes de enviar este mensaje.');
     const groupLines = slots.map(option => {
       const [day, hour] = option.split('-');
       return `${days[Number(day) - 1]} ${blocks[hour]}`;
@@ -204,8 +209,11 @@
       year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(history.toque_1_at));
     if (today === lastCallDay && history.toque_1_at && firstDay < today) kind = 'toque_3';
     else if (!history.toque_1_at) kind = 'toque_1';
-    else if (!history.toque_2_at && Date.now() >= new Date(history.toque_1_at).getTime() + 48 * 60 * 60 * 1000) kind = 'toque_2';
+    else if (!history.toque_2_at && (allowEarlyReminder ||
+      Date.now() >= new Date(history.toque_1_at).getTime() + 48 * 60 * 60 * 1000)) kind = 'toque_2';
     else throw new Error('Aún no corresponde otro mensaje de cobro para esta persona.');
+    if (kind === 'toque_1' && !slots.length)
+      throw new Error('Confirma al menos un horario con una persona elegible en «Votación y grupos» antes de enviar el primer mensaje.');
     if (today >= closeDay) throw new Error('Ya cerró la elección de horarios.');
     const month = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', month: 'long' }).format(close);
     const closeDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', day: 'numeric' }).format(close);
@@ -219,7 +227,7 @@
     return template(kind === 'toque_1' && payment.beca_aprobada ? 'toque_1_beca' : kind, values);
   }
 
-  async function prepareStageMessage(lead) {
+  async function prepareStageMessage(lead, options = {}) {
     preparedKinds.delete(lead.id);
     const values = { nombre: lead.nombre, curso: lead.curso };
     if (!lead.curso.startsWith('Agentes de IA') || ['completado', 'perdido'].includes(lead.estatus))
@@ -257,7 +265,7 @@
         ...values, enlace_pago: `${location.origin}/pago#${token}`,
       });
     }
-    return preparePaymentMessage({ ...values, id: lead.id, curso_id: lead.curso_id }, data);
+    return preparePaymentMessage({ ...values, id: lead.id, curso_id: lead.curso_id }, data, options);
   }
 
   function tableStatus(text, kind = '') {
@@ -306,7 +314,7 @@
     buttons.forEach(button => { button.disabled = true; });
     status('Preparando mensaje…');
     try {
-      const text = await prepareStageMessage(person);
+      const text = await prepareStageMessage(person, { allowEarlyReminder: true });
       if (tab) {
         tab.location.href = `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
         document.dispatchEvent(new CustomEvent('crm:whatsapp-opened', { detail: { id: person.id,
