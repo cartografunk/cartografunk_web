@@ -351,6 +351,7 @@
             ((today === lastDay && firstDay < today) || (!contacts.toque_2_at &&
               Date.now() >= Date.parse(contacts.toque_1_at) + 48 * 3600000));
           if (!due) { whatsapp.disabled = true; whatsapp.textContent = 'Seguimiento al día'; }
+          else whatsapp.textContent = today === lastDay ? 'Enviar último aviso ↗' : 'Insistir por WhatsApp ↗';
         }
         whatsapp.addEventListener('click', () => document.dispatchEvent(new CustomEvent('crm:whatsapp', {
           detail: { lead, button: whatsapp },
