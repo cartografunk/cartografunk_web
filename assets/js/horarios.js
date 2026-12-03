@@ -97,8 +97,11 @@
     try {
       const saved = await rpc('ver_preparacion_ia', { p_token: token });
       card.hidden = false;
-      for (const name of ['sistema', 'python', 'opencode', 'vscode', 'github', 'internet']) {
+      for (const name of ['sistema', 'opencode', 'internet']) {
         if (saved[name]) preparationForm.elements[name].value = saved[name];
+      }
+      for (const input of preparationForm.querySelectorAll('[name="herramienta"]')) {
+        input.checked = saved[input.value] === 'listo';
       }
       for (const input of preparationForm.querySelectorAll('[name="suscripcion"]')) {
         input.checked = (saved.suscripciones || []).includes(input.value);
@@ -208,10 +211,10 @@
       await rpc('guardar_preparacion_ia_v2', {
         p_token: token,
         p_sistema: data.get('sistema'),
-        p_python: data.get('python'),
+        p_python: data.getAll('herramienta').includes('python') ? 'listo' : 'ayuda',
         p_opencode: data.get('opencode'),
-        p_vscode: data.get('vscode'),
-        p_github: data.get('github'),
+        p_vscode: data.getAll('herramienta').includes('vscode') ? 'listo' : 'ayuda',
+        p_github: data.getAll('herramienta').includes('github') ? 'listo' : 'ayuda',
         p_suscripciones: subscriptions,
         p_internet: data.get('internet'),
         p_descarga_previa: data.has('descarga_previa'),

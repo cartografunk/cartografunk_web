@@ -40,6 +40,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .preparation-choices label,.preparation-download{display:flex;align-items:center;gap:.55rem;color:var(--ink);cursor:pointer}
 .preparation-choices input,.preparation-download input{width:1.1rem;height:1.1rem;accent-color:var(--brand)}
 .preparation-download{margin-top:1rem}
+.preparation-agent{margin:1.2rem 0}
 .field-help{font-size:.85rem;margin:0}
 #preparationStatus[data-state="error"]{color:#a03b2f}
 #preparationStatus[data-state="success"]{color:#216b4a}

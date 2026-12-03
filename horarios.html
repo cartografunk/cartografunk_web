@@ -49,15 +49,19 @@
             </select>
           </label>
         </div>
-        <fieldset><legend>¿Qué tienes instalado y funcionando?</legend>
-          <div class="preparation-grid">
-            <label>Python<select name="python" required><option value="">Selecciona</option><option value="listo">Listo</option><option value="ayuda">Necesito instalarlo o ayuda</option><option value="no_se">No sé</option></select></label>
-            <label>OpenCode<select name="opencode" required><option value="">Selecciona</option><option value="listo">Instalado y responde</option><option value="ayuda">Necesito instalarlo o ayuda</option><option value="no_se">No sé</option></select></label>
-            <label>VS Code<select name="vscode" required><option value="">Selecciona</option><option value="listo">Listo</option><option value="ayuda">Necesito instalarlo o ayuda</option><option value="no_se">No sé</option></select></label>
-            <label>Cuenta de GitHub<select name="github" required><option value="">Selecciona</option><option value="listo">Ya tengo cuenta y puedo entrar</option><option value="ayuda">Necesito crearla o ayuda</option><option value="no_se">No sé</option></select></label>
+        <fieldset><legend>¿Qué tienes listo? Marca todo lo que ya tengas.</legend>
+          <div class="preparation-choices">
+            <label><input type="checkbox" name="herramienta" value="python"> Python instalado</label>
+            <label><input type="checkbox" name="herramienta" value="vscode"> VS Code instalado</label>
+            <label><input type="checkbox" name="herramienta" value="github"> Cuenta de GitHub y puedo entrar</label>
           </div>
           <p class="field-help">Si aún no tienes cuenta, puedes <a href="https://github.com/signup" target="_blank" rel="noreferrer">crear una gratis en GitHub</a> y verificar tu correo antes de clase.</p>
         </fieldset>
+        <div class="preparation-grid preparation-agent">
+          <label>¿OpenCode ya está instalado y responde?
+            <select name="opencode" required><option value="">Selecciona</option><option value="listo">Sí, ya responde</option><option value="ayuda">Necesito instalarlo o ayuda</option><option value="no_se">No sé</option></select>
+          </label>
+        </div>
         <fieldset><legend>¿Qué suscripciones de IA pagas? Marca todas las que correspondan.</legend>
           <div class="preparation-choices">
             <label><input type="checkbox" name="suscripcion" value="ninguna"> Ninguna</label>
