@@ -25,7 +25,7 @@
         if (p) completed++;
         cell(tr, item.nombre);
         cell(tr, p ? `${purposes[p.uso_principal] || p.uso_principal}${p.tarea_concreta ? ` · ${p.tarea_concreta}` : ''}` : null);
-        cell(tr, p ? `${p.sistema}; Python ${readiness[p.python] || p.python}; OpenCode ${readiness[p.opencode] || p.opencode}; VS Code ${readiness[p.vscode] || p.vscode}` : null);
+        cell(tr, p ? `${p.sistema}; Python ${readiness[p.python] || p.python}; OpenCode ${readiness[p.opencode] || p.opencode}; VS Code ${readiness[p.vscode] || p.vscode}; GitHub ${readiness[p.github] || p.github}` : null);
         cell(tr, p?.suscripciones?.join(', '));
         cell(tr, p ? `${p.internet}; descarga previa: ${p.descarga_previa ? 'sí' : 'no'}` : null);
         body.append(tr);

@@ -74,4 +74,5 @@ finally {
 }
 
 Write-Host "`nListo. Cierra y vuelve a abrir PowerShell para usar python, code y opencode."
+Write-Host 'Crea tu cuenta gratuita de GitHub en https://github.com/signup y verifica tu correo.'
 Write-Host 'En OpenCode usa /connect para vincular tu cuenta y /models para elegir un modelo.'

@@ -89,6 +89,7 @@ invitaciones automáticamente.
 
 La misma página `/horarios` muestra un formulario de preparación técnica a las
 personas con anticipo registrado: sistema operativo, Python/OpenCode/VS Code,
+cuenta de GitHub,
 suscripciones, calidad de internet y uso principal de los agentes de IA. Las
 respuestas se guardan mediante las RPC de
 `supabase/migrations/20261203_preparacion_curso_ia.sql`; no hay acceso directo
