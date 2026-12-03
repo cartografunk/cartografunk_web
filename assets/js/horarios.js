@@ -222,5 +222,12 @@
     finally { button.disabled = false; }
   });
 
-  load();
+  const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
+    && new URLSearchParams(location.search).has('preview-preparacion');
+  if (localPreview) {
+    document.querySelector('main > section.card').hidden = true;
+    preparationForm.closest('.preparation-card').hidden = false;
+    preparationForm.querySelector('button[type="submit"]').disabled = true;
+    setPreparationStatus('Vista previa local: el envío está desactivado.');
+  } else { load(); }
 })();
