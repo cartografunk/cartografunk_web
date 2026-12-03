@@ -87,6 +87,16 @@ cerrar la votación, se puede copiar la agenda de tres sesiones por grupo para
 crearlas en Google Calendar con un Meet distinto por sesión. El panel no envía
 invitaciones automáticamente.
 
+La misma página `/horarios` muestra un formulario de preparación técnica a las
+personas con anticipo registrado: sistema operativo, Python/OpenCode/VS Code,
+suscripciones, calidad de internet y uso principal de los agentes de IA. Las
+respuestas se guardan mediante las RPC de
+`supabase/migrations/20261203_preparacion_curso_ia.sql`; no hay acceso directo
+público a la tabla. El panel privado muestra las respuestas en «Preparación para
+la clase». El script `scripts/preparar_curso_windows.ps1` instala Python y VS
+Code con winget y descarga el CLI oficial de OpenCode para Windows; no se envía
+automáticamente a los alumnos.
+
 ## Insights de Instagram para Media kit
 
 Se dejó preparado `supabase/functions/instagram-insights/index.ts` para obtener

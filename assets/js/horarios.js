@@ -2,6 +2,8 @@
   const config = window.CARTOGRAFUNK_SUPABASE;
   const form = document.getElementById('availabilityForm');
   const status = document.getElementById('availabilityStatus');
+  const preparationForm = document.getElementById('preparationForm');
+  const preparationStatus = document.getElementById('preparationStatus');
   const token = location.hash.slice(1).trim();
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const blocks = [
@@ -15,6 +17,11 @@
   function setStatus(text, state = '') {
     status.textContent = text;
     status.dataset.state = state;
+  }
+
+  function setPreparationStatus(text, state = '') {
+    preparationStatus.textContent = text;
+    preparationStatus.dataset.state = state;
   }
 
   async function rpc(name, payload) {
@@ -35,7 +42,7 @@
         throw new Error('La votación ya cerró. Te escribiremos con tu grupo.');
       if (data?.message === 'Enlace inválido o vencido' || name === 'ver_horarios')
         throw new Error('Este enlace no está disponible. Solicita uno nuevo a Cartografunk.');
-      throw new Error('No se pudo guardar tu disponibilidad. Intenta de nuevo.');
+      throw new Error('No se pudo completar la solicitud. Intenta de nuevo.');
     }
     return data;
   }
@@ -85,6 +92,31 @@
     container.append(more);
   }
 
+  async function loadPreparation() {
+    const card = preparationForm.closest('.preparation-card');
+    try {
+      const saved = await rpc('ver_preparacion_ia', { p_token: token });
+      card.hidden = false;
+      for (const name of ['sistema', 'python', 'opencode', 'vscode', 'internet']) {
+        if (saved[name]) preparationForm.elements[name].value = saved[name];
+      }
+      for (const input of preparationForm.querySelectorAll('[name="suscripcion"]')) {
+        input.checked = (saved.suscripciones || []).includes(input.value);
+      }
+      if (saved.uso_principal) {
+        const choice = preparationForm.querySelector(`[name="uso_principal"][value="${saved.uso_principal}"]`);
+        if (choice) choice.checked = true;
+      }
+      preparationForm.elements.tarea_concreta.value = saved.tarea_concreta || '';
+      preparationForm.elements.descarga_previa.checked = Boolean(saved.descarga_previa);
+      if (saved.actualizado_at) setPreparationStatus('Ya guardamos tus respuestas. Puedes actualizarlas.', 'success');
+    } catch (error) {
+      card.hidden = false;
+      preparationForm.hidden = true;
+      setPreparationStatus(error.message, 'error');
+    }
+  }
+
   async function load() {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) {
       setStatus('Este enlace de votación no es válido. Solicita uno nuevo a Cartografunk.', 'error');
@@ -99,6 +131,7 @@
       document.getElementById('voteDeadline').textContent =
         `Ayúdanos a cerrar los grupos: responde antes del ${deadline} (hora de Ciudad de México). Después te escribiremos con tu grupo.`;
       const data = await rpc('ver_horarios', { p_token: token });
+      await loadPreparation();
       document.getElementById('courseName').textContent = data.curso;
       document.getElementById('availabilityComment').value = data.comentario || '';
       draw(data.opciones || []);
@@ -141,6 +174,51 @@
         p_sin_bloques: noSlots.checked, p_comentario: comment || null });
       setStatus('¡Gracias! Guardamos tu disponibilidad. Te avisaremos antes de confirmar fechas y reuniones.', 'success');
     } catch (error) { setStatus(error.message, 'error'); }
+    finally { button.disabled = false; }
+  });
+
+  preparationForm.addEventListener('change', event => {
+    if (event.target.name !== 'suscripcion') return;
+    const none = preparationForm.querySelector('[name="suscripcion"][value="ninguna"]');
+    if (event.target === none && none.checked) {
+      preparationForm.querySelectorAll('[name="suscripcion"]:not([value="ninguna"])')
+        .forEach(input => { input.checked = false; });
+    } else if (event.target.checked) { none.checked = false; }
+  });
+
+  preparationForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!preparationForm.reportValidity()) return;
+    const data = new FormData(preparationForm);
+    const subscriptions = data.getAll('suscripcion');
+    if (!subscriptions.length) {
+      setPreparationStatus('Marca tus suscripciones o «Ninguna».', 'error');
+      return;
+    }
+    const task = String(data.get('tarea_concreta') || '').trim();
+    if (data.get('uso_principal') === 'otro' && !task) {
+      setPreparationStatus('Cuéntanos qué quieres hacer en la respuesta breve.', 'error');
+      preparationForm.elements.tarea_concreta.focus();
+      return;
+    }
+    const button = preparationForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    setPreparationStatus('Guardando…');
+    try {
+      await rpc('guardar_preparacion_ia', {
+        p_token: token,
+        p_sistema: data.get('sistema'),
+        p_python: data.get('python'),
+        p_opencode: data.get('opencode'),
+        p_vscode: data.get('vscode'),
+        p_suscripciones: subscriptions,
+        p_internet: data.get('internet'),
+        p_descarga_previa: data.has('descarga_previa'),
+        p_uso_principal: data.get('uso_principal'),
+        p_tarea_concreta: task || null,
+      });
+      setPreparationStatus('¡Listo! Guardamos tus respuestas para preparar la clase.', 'success');
+    } catch (error) { setPreparationStatus(error.message, 'error'); }
     finally { button.disabled = false; }
   });
 

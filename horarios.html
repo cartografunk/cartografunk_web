@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
   <title>Votación de horarios · Cartografunk</title>
   <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-  <link rel="stylesheet" href="/assets/css/horarios.css?v=2">
+  <link rel="stylesheet" href="/assets/css/horarios.css?v=3">
 </head>
 <body>
   <header><a href="/">CARTOGRAFUNK</a><span>Cursos · Disponibilidad</span></header>
@@ -29,8 +29,62 @@
       <p id="availabilityStatus" role="status" aria-live="polite"></p>
       <p class="privacy-note">Solo usaremos tu respuesta para organizar los grupos del curso. <a href="/privacidad" rel="noreferrer">Política de privacidad</a>.</p>
     </section>
+    <section class="card preparation-card" aria-labelledby="preparationTitle" hidden>
+      <p class="eyebrow">Antes de la primera sesión</p>
+      <h2 id="preparationTitle">Prepara tu espacio de trabajo</h2>
+      <p>Estas respuestas nos ayudan a elegir ejemplos y enviarte ayuda antes de la clase. Puedes actualizarlas después.</p>
+      <form id="preparationForm">
+        <div class="preparation-grid">
+          <label>Sistema operativo
+            <select name="sistema" required>
+              <option value="">Selecciona uno</option><option value="windows">Windows</option>
+              <option value="macos">macOS</option><option value="linux">Linux</option>
+              <option value="otro">Otro / no sé</option>
+            </select>
+          </label>
+          <label>Conexión para videollamada
+            <select name="internet" required>
+              <option value="">Selecciona una</option><option value="buena">Buena</option>
+              <option value="regular">Regular</option><option value="mala">Mala</option>
+            </select>
+          </label>
+        </div>
+        <fieldset><legend>¿Qué tienes instalado y funcionando?</legend>
+          <div class="preparation-grid">
+            <label>Python<select name="python" required><option value="">Selecciona</option><option value="listo">Listo</option><option value="ayuda">Necesito instalarlo o ayuda</option><option value="no_se">No sé</option></select></label>
+            <label>OpenCode<select name="opencode" required><option value="">Selecciona</option><option value="listo">Instalado y responde</option><option value="ayuda">Necesito instalarlo o ayuda</option><option value="no_se">No sé</option></select></label>
+            <label>VS Code<select name="vscode" required><option value="">Selecciona</option><option value="listo">Listo</option><option value="ayuda">Necesito instalarlo o ayuda</option><option value="no_se">No sé</option></select></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>¿Qué suscripciones de IA pagas? Marca todas las que correspondan.</legend>
+          <div class="preparation-choices">
+            <label><input type="checkbox" name="suscripcion" value="ninguna"> Ninguna</label>
+            <label><input type="checkbox" name="suscripcion" value="chatgpt"> ChatGPT</label>
+            <label><input type="checkbox" name="suscripcion" value="claude"> Claude</label>
+            <label><input type="checkbox" name="suscripcion" value="gemini"> Gemini</label>
+            <label><input type="checkbox" name="suscripcion" value="copilot"> GitHub Copilot</label>
+            <label><input type="checkbox" name="suscripcion" value="otra"> Otra</label>
+          </div>
+        </fieldset>
+        <fieldset><legend>¿Para qué quieres usar principalmente los agentes de IA?</legend>
+          <div class="preparation-choices">
+            <label><input type="radio" name="uso_principal" value="tesis" required> Tesis o investigación</label>
+            <label><input type="radio" name="uso_principal" value="oficina"> Trabajo de oficina</label>
+            <label><input type="radio" name="uso_principal" value="negocio"> Negocio o emprendimiento</label>
+            <label><input type="radio" name="uso_principal" value="contenido"> Creación de contenido</label>
+            <label><input type="radio" name="uso_principal" value="otro"> Otro</label>
+          </div>
+        </fieldset>
+        <label class="comment-label" for="preparationTask">¿Qué tarea concreta te gustaría resolver? (opcional, salvo que elijas «Otro»)</label>
+        <textarea id="preparationTask" name="tarea_concreta" maxlength="300" rows="2" placeholder="Una o dos frases bastan. Evita incluir datos sensibles."></textarea>
+        <label class="preparation-download"><input type="checkbox" name="descarga_previa"> Puedo descargar los programas antes de la clase</label>
+        <button type="submit">Guardar mi preparación</button>
+      </form>
+      <p id="preparationStatus" role="status" aria-live="polite"></p>
+      <p class="privacy-note">Usaremos estas respuestas para preparar las sesiones y ofrecerte ayuda técnica. <a href="/privacidad" rel="noreferrer">Política de privacidad</a>.</p>
+    </section>
   </main>
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/horarios.js?v=3"></script>
+  <script src="/assets/js/horarios.js?v=4"></script>
 </body>
 </html>
