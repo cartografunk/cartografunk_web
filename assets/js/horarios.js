@@ -9,6 +9,9 @@
   const downloadsStatus = document.getElementById('downloadsStatus');
   const quickInstall = document.getElementById('quickInstall');
   const quickInstallCommand = document.getElementById('quickInstallCommand');
+  const copyInstallCommand = document.getElementById('copyInstallCommand');
+  const copyInstallStatus = document.getElementById('copyInstallStatus');
+  const installVideoLink = document.getElementById('installVideoLink');
   const token = location.hash.slice(1).trim();
   const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
     && new URLSearchParams(location.search).has('preview-preparacion');
@@ -46,7 +49,9 @@
     const windows = preparationForm.querySelector('[name="sistema"][value="windows"]').checked;
     quickInstall.hidden = !windows || !pending.some(item => item.key !== 'github');
     const pendingFlags = { python: '-Python', vscode: '-VSCode', opencode: '-OpenCode' };
-    quickInstallCommand.textContent = `powershell -ExecutionPolicy Bypass -File .\\preparar_curso_windows.ps1 ${pending.map(item => pendingFlags[item.key]).filter(Boolean).join(' ')}`;
+    const installerUrl = `${location.origin}/assets/downloads/preparar_curso_windows.ps1`;
+    const flags = pending.map(item => pendingFlags[item.key]).filter(Boolean).join(' ');
+    quickInstallCommand.textContent = `$p=Join-Path $env:TEMP 'cartografunk-preparar.ps1'; try { Invoke-WebRequest '${installerUrl}' -UseBasicParsing -OutFile $p -ErrorAction Stop; powershell -NoProfile -ExecutionPolicy Bypass -File $p ${flags} } catch { Write-Error $_ }`;
     downloadsList.replaceChildren();
     downloadsCard.hidden = false;
     if (!pending.length) {
@@ -321,6 +326,23 @@
       downloadsStatus.dataset.state = 'error';
     }
   });
+
+  copyInstallCommand.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(quickInstallCommand.textContent);
+      copyInstallStatus.textContent = 'Comando copiado. Pégalo en PowerShell y presiona Enter.';
+      copyInstallStatus.dataset.state = 'success';
+    } catch {
+      copyInstallStatus.textContent = 'No se pudo copiar. Selecciona el comando de arriba y cópialo manualmente.';
+      copyInstallStatus.dataset.state = 'error';
+    }
+  });
+
+  const videoUrl = installVideoLink.dataset.videoUrl;
+  if (/^https:\/\//.test(videoUrl || '')) {
+    installVideoLink.href = videoUrl;
+    installVideoLink.hidden = false;
+  }
 
   if (localPreview) {
     document.querySelector('main > section.card').hidden = true;

@@ -56,9 +56,12 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .quick-install{margin-top:1.25rem;padding:1rem;border:1px solid #a9c4e0;border-radius:10px;background:#eef5fd}
 .quick-install h3{margin:0;font-size:1.05rem}
 .quick-install p{margin:.45rem 0}
-.quick-install-link{display:inline-block;margin:.35rem 0;padding:.65rem .85rem;border-radius:7px;background:var(--brand);color:#fff;font-weight:750;text-decoration:none}
-.quick-install-link:hover{background:#103d73}
-.quick-install code{display:block;overflow-x:auto;padding:.7rem;background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:.85rem}
+.quick-install code{display:block;overflow-x:auto;padding:.7rem;background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.quick-install-copy{margin-top:.75rem}
+.install-video-link{display:inline-block;margin-top:.5rem;font-weight:700}
+.install-video-link[hidden]{display:none}
+#copyInstallStatus[data-state="error"]{color:#a03b2f}
+#copyInstallStatus[data-state="success"]{color:#216b4a}
 .downloads-complete{padding:1rem;border:1px solid #b5ddca;border-radius:10px;background:#effaf4;color:#216b4a;font-weight:700}
 #downloadsStatus[data-state="error"]{color:#a03b2f}
 #downloadsStatus[data-state="success"]{color:#216b4a}

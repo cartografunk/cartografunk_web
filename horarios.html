@@ -92,16 +92,17 @@
       <p id="downloadsIntro">Te dejamos solo lo que falta. Abre cada enlace y marca la casilla cuando esté listo.</p>
       <div id="quickInstall" class="quick-install" hidden>
         <h3>Instalación rápida para Windows</h3>
-        <p>Un solo script instala los programas que te faltan. GitHub se crea aparte.</p>
-        <a class="quick-install-link" href="/assets/downloads/preparar_curso_windows.ps1" download="preparar_curso_windows.ps1">Descargar script de PowerShell</a>
-        <p>Después de descargarlo, abre PowerShell en tu carpeta Descargas y ejecuta:</p>
-        <code id="quickInstallCommand">powershell -ExecutionPolicy Bypass -File .\preparar_curso_windows.ps1</code>
+        <p>Abre PowerShell, copia este comando y pégalo. Instalará los programas que te faltan. GitHub se crea aparte.</p>
+        <code id="quickInstallCommand"></code>
+        <button id="copyInstallCommand" class="quick-install-copy" type="button">Copiar comando</button>
+        <p id="copyInstallStatus" role="status" aria-live="polite"></p>
+        <a id="installVideoLink" class="install-video-link" data-video-url="" hidden target="_blank" rel="noopener noreferrer">Ver video: instalación automática paso a paso</a>
       </div>
       <div id="downloadsList" class="downloads-list"></div>
       <p id="downloadsStatus" role="status" aria-live="polite"></p>
     </section>
   </main>
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/horarios.js?v=6"></script>
+  <script src="/assets/js/horarios.js?v=7"></script>
 </body>
 </html>
