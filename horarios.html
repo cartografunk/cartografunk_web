@@ -112,23 +112,6 @@
       <p id="preparationStatus" role="status" aria-live="polite"></p>
       <p class="privacy-note">Usaremos estas respuestas para preparar las sesiones y ofrecerte ayuda técnica. <a href="/privacidad" rel="noreferrer">Política de privacidad</a>.</p>
     </section>
-    <section class="card reschedule-card" aria-labelledby="rescheduleTitle" hidden>
-      <p class="eyebrow">Tu grupo</p>
-      <h2 id="rescheduleTitle">¿Necesitas cambiar de horario?</h2>
-      <p>Cuéntanos qué cambió y qué horario te serviría. Revisaremos los lugares disponibles y te confirmaremos el cambio antes de mover tu grupo.</p>
-      <form id="rescheduleForm">
-        <fieldset><legend>¿Qué necesitas cambiar?</legend>
-          <div class="preparation-choices">
-            <label><input type="radio" name="alcance" value="una_sesion" required> Una sesión</label>
-            <label><input type="radio" name="alcance" value="grupo_completo"> El grupo completo</label>
-          </div>
-        </fieldset>
-        <label class="comment-label" for="rescheduleDetail">¿Qué días y horas podrías?</label>
-        <textarea id="rescheduleDetail" name="detalle" minlength="10" maxlength="500" required placeholder="Ej. No podré el sábado a las 6 pm; sí puedo el domingo al mediodía."></textarea>
-        <button type="submit">Solicitar cambio de horario</button>
-      </form>
-      <p id="rescheduleStatus" role="status" aria-live="polite"></p>
-    </section>
   </main>
   <script src="/assets/js/supabase-config.js"></script>
   <script src="/assets/js/horarios.js?v=14"></script>

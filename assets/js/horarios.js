@@ -4,8 +4,6 @@
   const status = document.getElementById('availabilityStatus');
   const preparationForm = document.getElementById('preparationForm');
   const preparationStatus = document.getElementById('preparationStatus');
-  const rescheduleForm = document.getElementById('rescheduleForm');
-  const rescheduleStatus = document.getElementById('rescheduleStatus');
   const preparationQuestions = document.getElementById('preparationQuestions');
   const downloadsCard = document.getElementById('downloadsCard');
   const downloadsList = document.getElementById('downloadsList');
@@ -19,8 +17,6 @@
   const token = location.hash.slice(1).trim();
   const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
     && new URLSearchParams(location.search).has('preview-preparacion');
-  const reschedulePreview = ['localhost', '127.0.0.1'].includes(location.hostname)
-    && new URLSearchParams(location.search).has('preview-reagendar');
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const blocks = [
     ['09', '09:00–11:00'], ['12', '12:00–14:00'],
@@ -231,31 +227,6 @@
     }
   }
 
-  async function loadReschedule() {
-    const card = rescheduleForm.closest('.reschedule-card');
-    try {
-      const saved = await rpc('ver_cambio_ia', { p_token: token });
-      card.hidden = false;
-      if (saved.alcance) {
-        const option = rescheduleForm.querySelector(`[name="alcance"][value="${saved.alcance}"]`);
-        if (option) option.checked = true;
-      }
-      rescheduleForm.elements.detalle.value = saved.detalle || '';
-      if (saved.estado === 'pendiente') {
-        rescheduleStatus.textContent = 'Recibimos tu solicitud. Puedes corregirla aquí mientras la revisamos.';
-        rescheduleStatus.dataset.state = 'success';
-      } else if (saved.estado === 'gestionado') {
-        rescheduleStatus.textContent = 'Tu solicitud anterior ya fue gestionada. Puedes enviar otra si cambió tu disponibilidad.';
-        rescheduleStatus.dataset.state = 'success';
-      }
-    } catch (error) {
-      card.hidden = false;
-      rescheduleForm.hidden = true;
-      rescheduleStatus.textContent = error.message;
-      rescheduleStatus.dataset.state = 'error';
-    }
-  }
-
   async function load() {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) {
       setStatus('Este enlace de votación no es válido. Solicita uno nuevo a Cartografunk.', 'error');
@@ -271,7 +242,6 @@
         `Ayúdanos a cerrar los grupos: responde antes del ${deadline} (hora de Ciudad de México). Después te escribiremos con tu grupo.`;
       const data = await rpc('ver_horarios', { p_token: token });
       await loadPreparation();
-      await loadReschedule();
       document.getElementById('courseName').textContent = data.curso;
       document.getElementById('availabilityComment').value = data.comentario || '';
       draw(data.opciones || []);
@@ -379,29 +349,6 @@
     preparationQuestions.scrollIntoView({ block: 'start' });
   });
 
-  rescheduleForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!rescheduleForm.reportValidity()) return;
-    const button = rescheduleForm.querySelector('button[type="submit"]');
-    const data = new FormData(rescheduleForm);
-    button.disabled = true;
-    rescheduleStatus.textContent = 'Enviando solicitud…';
-    rescheduleStatus.dataset.state = '';
-    try {
-      if (!reschedulePreview) await rpc('solicitar_cambio_ia', {
-        p_token: token, p_alcance: data.get('alcance'),
-        p_detalle: String(data.get('detalle') || '').trim(),
-      });
-      rescheduleStatus.textContent = reschedulePreview
-        ? 'Vista previa: solicitud simulada. No se envió nada.'
-        : 'Recibimos tu solicitud. Revisaremos los lugares y te confirmaremos el cambio.';
-      rescheduleStatus.dataset.state = 'success';
-    } catch (error) {
-      rescheduleStatus.textContent = error.message;
-      rescheduleStatus.dataset.state = 'error';
-    } finally { button.disabled = false; }
-  });
-
   copyInstallCommand.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(quickInstallCommand.textContent);
@@ -424,9 +371,5 @@
     preparationForm.closest('.preparation-card').hidden = false;
     setPreparationStatus('Vista previa local: puedes probar el flujo sin enviar respuestas.');
     showQuestions();
-  } else if (reschedulePreview) {
-    document.querySelector('main > section.card').hidden = true;
-    rescheduleForm.closest('.reschedule-card').hidden = false;
-    rescheduleStatus.textContent = 'Vista previa local: puedes probar la solicitud sin enviarla.';
   } else { load(); }
 })();

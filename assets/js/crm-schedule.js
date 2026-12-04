@@ -26,7 +26,7 @@
   }
 
   function preparationMessage(person) {
-    return `Hola ${person.nombre}. Antes de la primera sesión, responde este formulario para preparar la clase: ${pollUrl(person.token)}\n\nAl enviarlo aparecerán los requisitos, las descargas y, si usas Windows, un script para instalar lo que te falte. En ese mismo enlace puedes solicitar un cambio de horario si lo necesitas.`;
+    return `Hola ${person.nombre}. Antes de la primera sesión, responde este formulario para preparar la clase: ${pollUrl(person.token)}\n\nAl enviarlo aparecerán los requisitos, las descargas y, si usas Windows, un script para instalar lo que te falte. Si necesitas cambiar de horario, escríbenos para revisarlo contigo.`;
   }
 
   function closingText(value) {

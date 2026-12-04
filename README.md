@@ -103,12 +103,8 @@ coloca en `data-video-url` de `#installVideoLink` en `horarios.html`; se muestra
 debajo del comando cuando haya un URL HTTPS. Nada se ejecuta al abrir la página.
 En el CRM, cada invitación con acceso permite copiar el mensaje personal de
 preparación o abrirlo listo para enviar por WhatsApp; el panel no lo envía solo.
-
-El mismo enlace privado acepta solicitudes para cambiar una sesión o el grupo
-completo. La solicitud guarda los horarios alternativos en
-`crm_cambios_ia` y aparece en el CRM. Un administrador revisa cupos, acuerda
-el cambio y marca la solicitud como gestionada con una nota. La solicitud no
-mueve a nadie automáticamente de grupo.
+Los cambios de horario se acuerdan por mensaje directo mientras se define el
+proceso de reagendado.
 
 ## Insights de Instagram para Media kit
 
