@@ -4,7 +4,22 @@
   const status = document.getElementById('availabilityStatus');
   const preparationForm = document.getElementById('preparationForm');
   const preparationStatus = document.getElementById('preparationStatus');
+  const downloadsCard = document.getElementById('downloadsCard');
+  const downloadsList = document.getElementById('downloadsList');
+  const downloadsStatus = document.getElementById('downloadsStatus');
   const token = location.hash.slice(1).trim();
+  const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
+    && new URLSearchParams(location.search).has('preview-preparacion');
+  const downloads = [
+    { key: 'python', title: 'Python', action: 'Descargar Python', url: 'https://www.python.org/downloads/',
+      hint: 'Instálalo y comprueba que abre desde la terminal.' },
+    { key: 'vscode', title: 'VS Code', action: 'Descargar VS Code', url: 'https://code.visualstudio.com/download',
+      hint: 'Instálalo y abre el editor al menos una vez.' },
+    { key: 'github', title: 'Cuenta de GitHub', action: 'Crear cuenta gratis', url: 'https://github.com/signup',
+      hint: 'Verifica tu correo y comprueba que puedes iniciar sesión.', done: 'Ya creé mi cuenta' },
+    { key: 'opencode', title: 'OpenCode', action: 'Ver descarga e instalación', url: 'https://opencode.ai/docs/',
+      hint: 'Sigue las instrucciones para tu sistema y comprueba que responde.' },
+  ];
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const blocks = [
     ['09', '09:00–11:00'], ['12', '12:00–14:00'],
@@ -22,6 +37,58 @@
   function setPreparationStatus(text, state = '') {
     preparationStatus.textContent = text;
     preparationStatus.dataset.state = state;
+  }
+
+  function renderDownloads() {
+    const pending = downloads.filter(item => !preparationForm.querySelector(`[name="herramienta"][value="${item.key}"]`).checked);
+    downloadsList.replaceChildren();
+    downloadsCard.hidden = false;
+    if (!pending.length) {
+      const complete = document.createElement('p');
+      complete.className = 'downloads-complete';
+      complete.textContent = '¡Todo listo! Ya tienes las cuatro herramientas preparadas.';
+      downloadsList.append(complete);
+      return;
+    }
+    for (const item of pending) {
+      const row = document.createElement('div');
+      row.className = 'download-row';
+      const info = document.createElement('div');
+      const title = document.createElement('h3');
+      title.textContent = item.title;
+      const hint = document.createElement('p');
+      hint.textContent = item.hint;
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.action;
+      info.append(title, hint, link);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'download-done';
+      button.dataset.tool = item.key;
+      button.textContent = item.done || 'Ya lo instalé';
+      row.append(info, button);
+      downloadsList.append(row);
+    }
+  }
+
+  async function savePreparation() {
+    const data = new FormData(preparationForm);
+    await rpc('guardar_preparacion_ia_v2', {
+      p_token: token,
+      p_sistema: data.get('sistema'),
+      p_python: data.getAll('herramienta').includes('python') ? 'listo' : 'ayuda',
+      p_opencode: data.getAll('herramienta').includes('opencode') ? 'listo' : 'ayuda',
+      p_vscode: data.getAll('herramienta').includes('vscode') ? 'listo' : 'ayuda',
+      p_github: data.getAll('herramienta').includes('github') ? 'listo' : 'ayuda',
+      p_suscripciones: data.getAll('suscripcion'),
+      p_internet: data.get('internet'),
+      p_descarga_previa: false,
+      p_uso_principal: data.get('uso_principal'),
+      p_tarea_concreta: String(data.get('tarea_concreta') || '').trim() || null,
+    });
   }
 
   async function rpc(name, payload) {
@@ -97,9 +164,11 @@
     try {
       const saved = await rpc('ver_preparacion_ia', { p_token: token });
       card.hidden = false;
-      for (const name of ['sistema', 'opencode', 'internet']) {
-        if (saved[name]) preparationForm.elements[name].value = saved[name];
+      if (saved.sistema) {
+        const system = preparationForm.querySelector(`[name="sistema"][value="${saved.sistema}"]`);
+        if (system) system.checked = true;
       }
+      if (saved.internet) preparationForm.elements.internet.value = saved.internet;
       for (const input of preparationForm.querySelectorAll('[name="herramienta"]')) {
         input.checked = saved[input.value] === 'listo';
       }
@@ -111,8 +180,10 @@
         if (choice) choice.checked = true;
       }
       preparationForm.elements.tarea_concreta.value = saved.tarea_concreta || '';
-      preparationForm.elements.descarga_previa.checked = Boolean(saved.descarga_previa);
-      if (saved.actualizado_at) setPreparationStatus('Ya guardamos tus respuestas. Puedes actualizarlas.', 'success');
+      if (saved.actualizado_at) {
+        setPreparationStatus('Ya guardamos tus respuestas. Puedes actualizarlas.', 'success');
+        renderDownloads();
+      }
     } catch (error) {
       card.hidden = false;
       preparationForm.hidden = true;
@@ -181,6 +252,7 @@
   });
 
   preparationForm.addEventListener('change', event => {
+    if (localPreview && event.target.name === 'herramienta') renderDownloads();
     if (event.target.name !== 'suscripcion') return;
     const none = preparationForm.querySelector('[name="suscripcion"][value="ninguna"]');
     if (event.target === none && none.checked) {
@@ -208,30 +280,42 @@
     button.disabled = true;
     setPreparationStatus('Guardando…');
     try {
-      await rpc('guardar_preparacion_ia_v2', {
-        p_token: token,
-        p_sistema: data.get('sistema'),
-        p_python: data.getAll('herramienta').includes('python') ? 'listo' : 'ayuda',
-        p_opencode: data.get('opencode'),
-        p_vscode: data.getAll('herramienta').includes('vscode') ? 'listo' : 'ayuda',
-        p_github: data.getAll('herramienta').includes('github') ? 'listo' : 'ayuda',
-        p_suscripciones: subscriptions,
-        p_internet: data.get('internet'),
-        p_descarga_previa: data.has('descarga_previa'),
-        p_uso_principal: data.get('uso_principal'),
-        p_tarea_concreta: task || null,
-      });
+      await savePreparation();
       setPreparationStatus('¡Listo! Guardamos tus respuestas para preparar la clase.', 'success');
+      renderDownloads();
     } catch (error) { setPreparationStatus(error.message, 'error'); }
     finally { button.disabled = false; }
   });
 
-  const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
-    && new URLSearchParams(location.search).has('preview-preparacion');
+  downloadsList.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-tool]');
+    if (!button) return;
+    const input = preparationForm.querySelector(`[name="herramienta"][value="${button.dataset.tool}"]`);
+    if (!input || input.checked) return;
+    input.checked = true;
+    button.disabled = true;
+    downloadsStatus.textContent = 'Guardando avance…';
+    downloadsStatus.dataset.state = '';
+    try {
+      if (!localPreview) await savePreparation();
+      renderDownloads();
+      downloadsStatus.textContent = localPreview
+        ? 'Vista previa: quitamos esa tarea solo en esta pestaña.'
+        : 'Avance guardado. Ya quitamos esa tarea de tus pendientes.';
+      downloadsStatus.dataset.state = 'success';
+    } catch (error) {
+      input.checked = false;
+      button.disabled = false;
+      downloadsStatus.textContent = error.message;
+      downloadsStatus.dataset.state = 'error';
+    }
+  });
+
   if (localPreview) {
     document.querySelector('main > section.card').hidden = true;
     preparationForm.closest('.preparation-card').hidden = false;
     preparationForm.querySelector('button[type="submit"]').disabled = true;
     setPreparationStatus('Vista previa local: el envío está desactivado.');
+    renderDownloads();
   } else { load(); }
 })();
