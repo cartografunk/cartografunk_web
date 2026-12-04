@@ -7,6 +7,9 @@ type Notice = {
   nombre: string
   curso: string
   created_at: string
+  destinatario_email: string | null
+  asunto: string | null
+  cuerpo: string | null
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -34,7 +37,7 @@ Deno.serve(async (request: Request) => {
   }
   if (!notice) return json(request, { status: 'ya enviado o en proceso' })
 
-  const message = `${notice.tipo}\n\nPersona: ${notice.nombre}\nCurso: ${notice.curso}\n${notice.detalle}\n\nAbre el CRM: https://cartografunk.com/crm`
+  const message = notice.cuerpo ?? `${notice.tipo}\n\nPersona: ${notice.nombre}\nCurso: ${notice.curso}\n${notice.detalle}\n\nAbre el CRM: https://cartografunk.com/crm`
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -42,8 +45,8 @@ Deno.serve(async (request: Request) => {
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json',
         'Idempotency-Key': `crm-aviso/${notice.id}` },
       body: JSON.stringify({
-        from, to: ['cartografunk@gmail.com'],
-        subject: `${notice.tipo} · Cartografunk`, text: message,
+        from, to: [notice.destinatario_email ?? 'cartografunk@gmail.com'],
+        subject: notice.asunto ?? `${notice.tipo} · Cartografunk`, text: message,
       }),
     })
     if (!response.ok) throw new Error(`Resend HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`)

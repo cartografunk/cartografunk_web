@@ -78,3 +78,11 @@ Para activar el envío a `cartografunk@gmail.com`, verifica el subdominio
 Edge Function Secrets; nunca en el repositorio. La función `avisos-crm` usa
 una clave restringida al dominio, y el ID de cada evento como clave de
 idempotencia. La carga de comprobantes continúa aunque el correo falle.
+
+La migración `20261204_correos_agenda_individual.sql` añade a la misma cola
+dos correos por solicitud o cambio de horario individual: un acuse para la
+alumna y un aviso para `cartografunk@gmail.com`. El acuse indica que la cita
+aún requiere confirmación. Confirmar la cita, crear su evento de Google Meet
+y agregar a la alumna como invitada siguen siendo pasos del organizador. La
+invitación del calendario es la que entrega el enlace de videollamada.
+Sin los dos secrets anteriores, los avisos quedan pendientes y no se envían.
