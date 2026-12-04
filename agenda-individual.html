@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; base-uri 'none'; form-action 'self'">
+  <title>Tu agenda individual · Cartografunk</title>
+  <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
+  <link rel="stylesheet" href="/assets/css/horarios.css?v=11">
+  <link rel="stylesheet" href="/assets/css/agenda-individual.css?v=1">
+</head>
+<body>
+  <header><a href="/">CARTOGRAFUNK</a><span>Taller de Cartografía Creativa · Tu suite</span></header>
+  <main>
+    <section class="card" aria-labelledby="agendaTitle">
+      <p class="eyebrow">Tu agenda individual</p>
+      <h1 id="agendaTitle">Elige tus próximas sesiones</h1>
+      <p>Selecciona un horario para cada sesión. Cada una dura <strong>2 horas</strong>. Te confirmaremos la cita y enviaremos el enlace de videollamada.</p>
+      <p class="time-note">Horarios de Ciudad de México: entre semana de 6 a 9 pm; fines de semana a partir de las 11 am.</p>
+      <p id="agendaStatus" role="status" aria-live="polite">Cargando tu agenda…</p>
+      <div id="sessionCards" class="individual-sessions" hidden></div>
+      <p class="privacy-note">Este enlace es privado. <a href="/privacidad" rel="noreferrer">Política de privacidad</a>.</p>
+    </section>
+  </main>
+  <script src="/assets/js/supabase-config.js"></script>
+  <script src="/assets/js/agenda-individual.js?v=1"></script>
+</body>
+</html>

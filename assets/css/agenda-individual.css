@@ -1,0 +1,12 @@
+.time-note{padding:.8rem 1rem;background:#eef5fd;border-left:4px solid var(--brand);border-radius:7px;color:var(--ink)}
+.individual-sessions{display:grid;gap:1rem;margin-top:1.5rem}
+.individual-session{padding:1.25rem;border:1px solid var(--line);border-radius:12px}
+.individual-session h2{margin:0 0 .35rem;font-size:1.3rem}
+.individual-session p{margin:.4rem 0}
+.individual-session form{display:grid;grid-template-columns:1fr 1fr;gap:.8rem 1rem;align-items:end;margin-top:1rem}
+.individual-session label{display:grid;gap:.3rem;font-weight:700}
+.individual-session input,.individual-session select{width:100%;min-height:2.7rem;padding:.6rem;border:1px solid #aec0d4;border-radius:7px;background:#fff;color:var(--ink);font:inherit}
+.individual-session button{grid-column:1/-1;justify-self:start;margin:0}
+.individual-session .session-state{font-weight:700;color:#216b4a}
+#agendaStatus[data-state="error"],.individual-session .error{color:#a03b2f}
+@media(max-width:580px){.individual-session form{grid-template-columns:1fr}}
