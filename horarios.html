@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
   <title>Votación de horarios · Cartografunk</title>
   <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-  <link rel="stylesheet" href="/assets/css/horarios.css?v=4">
+  <link rel="stylesheet" href="/assets/css/horarios.css?v=5">
 </head>
 <body>
   <header><a href="/">CARTOGRAFUNK</a><span>Cursos · Disponibilidad</span></header>
@@ -43,19 +43,20 @@
               <label><input type="radio" name="sistema" value="otro"> Otro / no sé</label>
             </div>
           </fieldset>
-          <label>Conexión para videollamada
-            <select name="internet" required>
-              <option value="">Selecciona una</option><option value="buena">Buena</option>
-              <option value="regular">Regular</option><option value="mala">Mala</option>
-            </select>
-          </label>
+          <fieldset class="preparation-internet"><legend>¿Qué tan bueno es tu internet?</legend>
+            <div class="preparation-choices">
+              <label><input type="radio" name="internet" value="buena" required> Bueno</label>
+              <label><input type="radio" name="internet" value="regular"> Regular</label>
+              <label><input type="radio" name="internet" value="mala"> Malo</label>
+            </div>
+          </fieldset>
         </div>
-        <fieldset><legend>¿Qué tienes listo? Marca todo lo que ya tengas.</legend>
+        <fieldset><legend>Vas a necesitar instalar lo siguiente, marca si ya tienes alguno:</legend>
           <div class="preparation-choices">
-            <label><input type="checkbox" name="herramienta" value="python"> Python instalado</label>
-            <label><input type="checkbox" name="herramienta" value="vscode"> VS Code instalado</label>
-            <label><input type="checkbox" name="herramienta" value="github"> Cuenta de GitHub y puedo entrar</label>
-            <label><input type="checkbox" name="herramienta" value="opencode"> OpenCode instalado y responde</label>
+            <label><input type="checkbox" name="herramienta" value="python"> Python</label>
+            <label><input type="checkbox" name="herramienta" value="vscode"> VS Code</label>
+            <label><input type="checkbox" name="herramienta" value="github"> Cuenta de GitHub</label>
+            <label><input type="checkbox" name="herramienta" value="opencode"> OpenCode</label>
           </div>
           <p class="field-help">Si aún no tienes cuenta, puedes <a href="https://github.com/signup" target="_blank" rel="noreferrer">crear una gratis en GitHub</a> y verificar tu correo antes de clase.</p>
         </fieldset>
@@ -88,12 +89,19 @@
     <section id="downloadsCard" class="card downloads-card" aria-labelledby="downloadsTitle" hidden>
       <p class="eyebrow">Tu suite · Preparación</p>
       <h2 id="downloadsTitle">Descargas pendientes</h2>
-      <p id="downloadsIntro">Te dejamos solo lo que falta. Abre cada enlace y, cuando funcione en tu equipo, márcalo como listo.</p>
+      <p id="downloadsIntro">Te dejamos solo lo que falta. Abre cada enlace y marca la casilla cuando esté listo.</p>
+      <div id="quickInstall" class="quick-install" hidden>
+        <h3>Instalación rápida para Windows</h3>
+        <p>Un solo script instala los programas que te faltan. GitHub se crea aparte.</p>
+        <a class="quick-install-link" href="/assets/downloads/preparar_curso_windows.ps1" download="preparar_curso_windows.ps1">Descargar script de PowerShell</a>
+        <p>Después de descargarlo, abre PowerShell en tu carpeta Descargas y ejecuta:</p>
+        <code id="quickInstallCommand">powershell -ExecutionPolicy Bypass -File .\preparar_curso_windows.ps1</code>
+      </div>
       <div id="downloadsList" class="downloads-list"></div>
       <p id="downloadsStatus" role="status" aria-live="polite"></p>
     </section>
   </main>
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/horarios.js?v=5"></script>
+  <script src="/assets/js/horarios.js?v=6"></script>
 </body>
 </html>

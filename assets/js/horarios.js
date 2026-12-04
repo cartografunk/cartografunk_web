@@ -7,6 +7,8 @@
   const downloadsCard = document.getElementById('downloadsCard');
   const downloadsList = document.getElementById('downloadsList');
   const downloadsStatus = document.getElementById('downloadsStatus');
+  const quickInstall = document.getElementById('quickInstall');
+  const quickInstallCommand = document.getElementById('quickInstallCommand');
   const token = location.hash.slice(1).trim();
   const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
     && new URLSearchParams(location.search).has('preview-preparacion');
@@ -16,7 +18,7 @@
     { key: 'vscode', title: 'VS Code', action: 'Descargar VS Code', url: 'https://code.visualstudio.com/download',
       hint: 'Instálalo y abre el editor al menos una vez.' },
     { key: 'github', title: 'Cuenta de GitHub', action: 'Crear cuenta gratis', url: 'https://github.com/signup',
-      hint: 'Verifica tu correo y comprueba que puedes iniciar sesión.', done: 'Ya creé mi cuenta' },
+      hint: 'Verifica tu correo y comprueba que puedes iniciar sesión.' },
     { key: 'opencode', title: 'OpenCode', action: 'Ver descarga e instalación', url: 'https://opencode.ai/docs/',
       hint: 'Sigue las instrucciones para tu sistema y comprueba que responde.' },
   ];
@@ -41,6 +43,10 @@
 
   function renderDownloads() {
     const pending = downloads.filter(item => !preparationForm.querySelector(`[name="herramienta"][value="${item.key}"]`).checked);
+    const windows = preparationForm.querySelector('[name="sistema"][value="windows"]').checked;
+    quickInstall.hidden = !windows || !pending.some(item => item.key !== 'github');
+    const pendingFlags = { python: '-Python', vscode: '-VSCode', opencode: '-OpenCode' };
+    quickInstallCommand.textContent = `powershell -ExecutionPolicy Bypass -File .\\preparar_curso_windows.ps1 ${pending.map(item => pendingFlags[item.key]).filter(Boolean).join(' ')}`;
     downloadsList.replaceChildren();
     downloadsCard.hidden = false;
     if (!pending.length) {
@@ -64,12 +70,13 @@
       link.rel = 'noopener noreferrer';
       link.textContent = item.action;
       info.append(title, hint, link);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'download-done';
-      button.dataset.tool = item.key;
-      button.textContent = item.done || 'Ya lo instalé';
-      row.append(info, button);
+      const done = document.createElement('label');
+      done.className = 'download-done';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.dataset.tool = item.key;
+      done.append(checkbox, document.createTextNode(item.key === 'github' ? 'Ya tengo mi cuenta' : 'Ya lo tengo'));
+      row.append(info, done);
       downloadsList.append(row);
     }
   }
@@ -168,7 +175,10 @@
         const system = preparationForm.querySelector(`[name="sistema"][value="${saved.sistema}"]`);
         if (system) system.checked = true;
       }
-      if (saved.internet) preparationForm.elements.internet.value = saved.internet;
+      if (saved.internet) {
+        const internet = preparationForm.querySelector(`[name="internet"][value="${saved.internet}"]`);
+        if (internet) internet.checked = true;
+      }
       for (const input of preparationForm.querySelectorAll('[name="herramienta"]')) {
         input.checked = saved[input.value] === 'listo';
       }
@@ -252,7 +262,7 @@
   });
 
   preparationForm.addEventListener('change', event => {
-    if (localPreview && event.target.name === 'herramienta') renderDownloads();
+    if (localPreview && ['herramienta', 'sistema'].includes(event.target.name)) renderDownloads();
     if (event.target.name !== 'suscripcion') return;
     const none = preparationForm.querySelector('[name="suscripcion"][value="ninguna"]');
     if (event.target === none && none.checked) {
@@ -287,13 +297,13 @@
     finally { button.disabled = false; }
   });
 
-  downloadsList.addEventListener('click', async event => {
-    const button = event.target.closest('button[data-tool]');
-    if (!button) return;
-    const input = preparationForm.querySelector(`[name="herramienta"][value="${button.dataset.tool}"]`);
+  downloadsList.addEventListener('change', async event => {
+    const checkbox = event.target.closest('input[data-tool]');
+    if (!checkbox || !checkbox.checked) return;
+    const input = preparationForm.querySelector(`[name="herramienta"][value="${checkbox.dataset.tool}"]`);
     if (!input || input.checked) return;
     input.checked = true;
-    button.disabled = true;
+    checkbox.disabled = true;
     downloadsStatus.textContent = 'Guardando avance…';
     downloadsStatus.dataset.state = '';
     try {
@@ -305,7 +315,8 @@
       downloadsStatus.dataset.state = 'success';
     } catch (error) {
       input.checked = false;
-      button.disabled = false;
+      checkbox.checked = false;
+      checkbox.disabled = false;
       downloadsStatus.textContent = error.message;
       downloadsStatus.dataset.state = 'error';
     }

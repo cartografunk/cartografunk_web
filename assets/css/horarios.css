@@ -39,8 +39,8 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .preparation-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem}
 .preparation-choices label{display:flex;align-items:center;gap:.55rem;color:var(--ink);cursor:pointer}
 .preparation-choices input{width:1.1rem;height:1.1rem;accent-color:var(--brand)}
-.preparation-os{margin:0}
-.preparation-os .preparation-choices{grid-template-columns:1fr 1fr}
+.preparation-os,.preparation-internet{margin:0}
+.preparation-os .preparation-choices,.preparation-internet .preparation-choices{grid-template-columns:1fr 1fr}
 .field-help{font-size:.85rem;margin:0}
 #preparationStatus[data-state="error"]{color:#a03b2f}
 #preparationStatus[data-state="success"]{color:#216b4a}
@@ -51,8 +51,14 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .download-row h3{margin:0;font-size:1.05rem}
 .download-row p{margin:.2rem 0 .35rem;font-size:.9rem}
 .download-row a{font-weight:700}
-.download-done{flex:none;margin:0;background:#fff;color:var(--brand)}
-.download-done:hover{background:#e9f2fc}
+.download-done{display:flex;align-items:center;gap:.5rem;flex:none;color:var(--brand);font-weight:700;cursor:pointer}
+.download-done input{width:1.2rem;height:1.2rem;accent-color:var(--brand)}
+.quick-install{margin-top:1.25rem;padding:1rem;border:1px solid #a9c4e0;border-radius:10px;background:#eef5fd}
+.quick-install h3{margin:0;font-size:1.05rem}
+.quick-install p{margin:.45rem 0}
+.quick-install-link{display:inline-block;margin:.35rem 0;padding:.65rem .85rem;border-radius:7px;background:var(--brand);color:#fff;font-weight:750;text-decoration:none}
+.quick-install-link:hover{background:#103d73}
+.quick-install code{display:block;overflow-x:auto;padding:.7rem;background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:.85rem}
 .downloads-complete{padding:1rem;border:1px solid #b5ddca;border-radius:10px;background:#effaf4;color:#216b4a;font-weight:700}
 #downloadsStatus[data-state="error"]{color:#a03b2f}
 #downloadsStatus[data-state="success"]{color:#216b4a}

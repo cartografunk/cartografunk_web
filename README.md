@@ -94,9 +94,11 @@ suscripciones, calidad de internet y uso principal de los agentes de IA. Las
 respuestas se guardan mediante las RPC de
 `supabase/migrations/20261203_preparacion_curso_ia.sql`; no hay acceso directo
 público a la tabla. El panel privado muestra las respuestas en «Preparación para
-la clase». El script `scripts/preparar_curso_windows.ps1` instala Python y VS
-Code con winget y descarga el CLI oficial de OpenCode para Windows; no se envía
-automáticamente a los alumnos.
+la clase». La suite del mismo enlace ofrece descargas de las herramientas que
+faltan y permite marcar cada una como lista. En Windows se puede descargar
+`assets/downloads/preparar_curso_windows.ps1`: recibe las opciones de los
+programas pendientes, instala Python y VS Code con winget y descarga el CLI de
+OpenCode cuando corresponda. No se ejecuta automáticamente.
 
 ## Insights de Instagram para Media kit
 
