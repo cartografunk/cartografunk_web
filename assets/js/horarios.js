@@ -42,8 +42,9 @@
       row.classList.toggle('download-ready', checkbox.checked);
       if (!checkbox.checked) pending.push(checkbox.value);
     }
-    const windows = preparationForm.querySelector('[name="sistema"][value="windows"]').checked;
-    quickInstall.hidden = !windows || !pending.some(key => key !== 'github');
+    const selectedSystem = preparationForm.querySelector('[name="sistema"]:checked')?.value;
+    quickInstall.hidden = (selectedSystem && selectedSystem !== 'windows')
+      || !pending.some(key => key !== 'github');
     const pendingFlags = { python: '-Python', vscode: '-VSCode', opencode: '-OpenCode' };
     const installerUrl = `${location.origin}/assets/downloads/preparar_curso_windows.ps1`;
     const flags = pending.map(key => pendingFlags[key]).filter(Boolean).join(' ');
