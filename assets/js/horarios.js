@@ -4,6 +4,9 @@
   const status = document.getElementById('availabilityStatus');
   const preparationForm = document.getElementById('preparationForm');
   const preparationStatus = document.getElementById('preparationStatus');
+  const sessionsCard = document.getElementById('sessionsCard');
+  const sessionsStatus = document.getElementById('sessionsStatus');
+  const sessionsList = document.getElementById('sessionsList');
   const preparationQuestions = document.getElementById('preparationQuestions');
   const downloadsCard = document.getElementById('downloadsCard');
   const downloadsList = document.getElementById('downloadsList');
@@ -17,6 +20,8 @@
   const token = location.hash.slice(1).trim();
   const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
     && new URLSearchParams(location.search).has('preview-preparacion');
+  const sessionsPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
+    && new URLSearchParams(location.search).has('preview-sesiones');
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const blocks = [
     ['09', '09:00–11:00'], ['12', '12:00–14:00'],
@@ -35,6 +40,46 @@
   function setPreparationStatus(text, state = '') {
     preparationStatus.textContent = text;
     preparationStatus.dataset.state = state;
+  }
+
+  function renderSessions(data, preview = false) {
+    sessionsCard.hidden = false;
+    sessionsList.replaceChildren();
+    if (!data.grupo) {
+      sessionsStatus.textContent = 'Tu grupo está por confirmar. Aquí aparecerán las videollamadas cuando esté listo.';
+      return;
+    }
+    sessionsStatus.textContent = `Grupo ${data.grupo} · hora de Ciudad de México.`;
+    for (const session of data.sesiones || []) {
+      const item = document.createElement('li');
+      const title = document.createElement('strong');
+      title.textContent = `Sesión ${session.numero} de 3`;
+      const date = document.createElement('span');
+      date.textContent = new Intl.DateTimeFormat('es-MX', {
+        timeZone: 'America/Mexico_City', weekday: 'long', day: 'numeric', month: 'long',
+        hour: 'numeric', minute: '2-digit', hour12: true,
+      }).format(new Date(session.inicio));
+      item.append(title, date);
+      if (preview) {
+        const example = document.createElement('span');
+        example.textContent = 'Vista previa: aquí irá el enlace de Google Meet.';
+        item.append(example);
+      } else if (/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(session.meet_url || '')) {
+        const link = document.createElement('a');
+        link.href = session.meet_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Entrar a Google Meet';
+        item.append(link);
+      }
+      sessionsList.append(item);
+    }
+    if (!sessionsList.children.length) sessionsStatus.textContent += ' Los enlaces están por publicarse.';
+  }
+
+  async function loadSessions() {
+    try { renderSessions(await rpc('ver_mis_sesiones_ia', { p_token: token })); }
+    catch { sessionsCard.hidden = false; sessionsStatus.textContent = 'No pudimos cargar tus videollamadas. Actualiza la página o escríbenos.'; }
   }
 
   function renderDownloads() {
@@ -241,6 +286,7 @@
       document.getElementById('voteDeadline').textContent =
         `Ayúdanos a cerrar los grupos: responde antes del ${deadline} (hora de Ciudad de México). Después te escribiremos con tu grupo.`;
       const data = await rpc('ver_horarios', { p_token: token });
+      await loadSessions();
       await loadPreparation();
       document.getElementById('courseName').textContent = data.curso;
       document.getElementById('availabilityComment').value = data.comentario || '';
@@ -371,5 +417,12 @@
     preparationForm.closest('.preparation-card').hidden = false;
     setPreparationStatus('Vista previa local: puedes probar el flujo sin enviar respuestas.');
     showQuestions();
+  } else if (sessionsPreview) {
+    document.querySelector('main > section.card').hidden = true;
+    renderSessions({ grupo: 'Sábado 18:00', sesiones: [
+      { numero: 1, inicio: '2026-12-06T00:00:00Z' },
+      { numero: 2, inicio: '2026-12-13T00:00:00Z' },
+      { numero: 3, inicio: '2026-12-20T00:00:00Z' },
+    ] }, true);
   } else { load(); }
 })();

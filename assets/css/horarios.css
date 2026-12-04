@@ -31,6 +31,12 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 #availabilityStatus{min-height:1.4rem;margin-top:1rem}
 #availabilityStatus[data-state="error"]{color:#a03b2f}
 #availabilityStatus[data-state="success"]{color:#216b4a}
+.sessions-card{margin-top:1.5rem}
+.sessions-card h2{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;margin:.2rem 0 .7rem}
+.sessions-list{display:grid;gap:.75rem;padding:0;list-style:none}
+.sessions-list li{padding:1rem;border:1px solid var(--line);border-radius:10px}
+.sessions-list strong,.sessions-list span{display:block}
+.sessions-list a{display:inline-block;margin-top:.4rem;font-weight:750}
 .preparation-card{margin-top:1.5rem}
 .preparation-card h2{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;margin:.2rem 0 .7rem}
 .preparation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}

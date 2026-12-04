@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
   <title>Tu curso · Cartografunk</title>
   <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-  <link rel="stylesheet" href="/assets/css/horarios.css?v=10">
+  <link rel="stylesheet" href="/assets/css/horarios.css?v=11">
 </head>
 <body>
   <header><a href="/">CARTOGRAFUNK</a><span>Cursos · Tu suite</span></header>
@@ -28,6 +28,12 @@
       </form>
       <p id="availabilityStatus" role="status" aria-live="polite"></p>
       <p class="privacy-note">Solo usaremos tu respuesta para organizar los grupos del curso. <a href="/privacidad" rel="noreferrer">Política de privacidad</a>.</p>
+    </section>
+    <section id="sessionsCard" class="card sessions-card" aria-labelledby="sessionsTitle" hidden>
+      <p class="eyebrow">Tu grupo · Videollamadas</p>
+      <h2 id="sessionsTitle">Tus sesiones y enlaces</h2>
+      <p id="sessionsStatus" role="status"></p>
+      <ol id="sessionsList" class="sessions-list"></ol>
     </section>
     <section class="card preparation-card" aria-labelledby="preparationTitle" hidden>
       <p class="eyebrow">Antes de la primera sesión</p>
@@ -114,6 +120,6 @@
     </section>
   </main>
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/horarios.js?v=14"></script>
+  <script src="/assets/js/horarios.js?v=15"></script>
 </body>
 </html>

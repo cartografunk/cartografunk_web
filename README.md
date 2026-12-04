@@ -105,6 +105,8 @@ En el CRM, cada invitación con acceso permite copiar el mensaje personal de
 preparación o abrirlo listo para enviar por WhatsApp; el panel no lo envía solo.
 Los cambios de horario se acuerdan por mensaje directo mientras se define el
 proceso de reagendado.
+La suite muestra las tres sesiones y sus enlaces de Meet al grupo confirmado
+mediante `ver_mis_sesiones_ia`; la tabla `sesiones` guarda un enlace por sesión.
 
 ## Insights de Instagram para Media kit
 
