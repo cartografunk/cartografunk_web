@@ -128,6 +128,12 @@
         <div class="table-scroll"><table><thead><tr><th>Persona</th><th>Uso principal</th><th>Equipo y herramientas</th><th>Suscripciones</th><th>Internet</th></tr></thead><tbody id="preparationBody"></tbody></table></div>
       </section>
 
+      <section class="panel table-panel" aria-labelledby="changesTitle">
+        <div class="panel-heading"><div><h2 id="changesTitle">Cambios de horario solicitados</h2><p>Revisa la disponibilidad y acuerda cada cambio antes de confirmarlo.</p></div><button id="refreshChanges" class="secondary-button" type="button">Actualizar solicitudes</button></div>
+        <p id="changesStatus" class="panel-note" role="status">Pulsa «Actualizar solicitudes» para verlas.</p>
+        <div class="table-scroll"><table><thead><tr><th>Persona</th><th>Qué cambia</th><th>Disponibilidad</th><th>Grupo actual</th><th>Gestión</th></tr></thead><tbody id="changesBody"></tbody></table></div>
+      </section>
+
       <section class="panel table-panel" aria-labelledby="leadsTitle">
         <div class="panel-heading"><div><h2 id="leadsTitle">Inscripciones</h2><p id="resultCount">—</p></div></div>
         <div class="table-tools">
@@ -207,8 +213,9 @@
 
   <script src="/assets/js/supabase-config.js"></script>
   <script src="/assets/js/crm.js?v=14"></script>
-  <script src="/assets/js/crm-schedule.js?v=6"></script>
+  <script src="/assets/js/crm-schedule.js?v=7"></script>
   <script src="/assets/js/crm-payments.js?v=14"></script>
   <script src="/assets/js/crm-preparacion.js?v=1"></script>
+  <script src="/assets/js/crm-cambios.js?v=1"></script>
 </body>
 </html>

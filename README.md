@@ -88,20 +88,27 @@ crearlas en Google Calendar con un Meet distinto por sesión. El panel no envía
 invitaciones automáticamente.
 
 La misma página `/horarios` muestra un formulario de preparación técnica a las
-personas con anticipo registrado: sistema operativo, Python/OpenCode/VS Code,
-cuenta de GitHub,
-suscripciones, calidad de internet y uso principal de los agentes de IA. Las
+personas con anticipo registrado: sistema operativo, suscripciones, calidad de
+internet y uso principal de los agentes de IA. Las
 respuestas se guardan mediante las RPC de
 `supabase/migrations/20261203_preparacion_curso_ia.sql`; no hay acceso directo
 público a la tabla. El panel privado muestra las respuestas en «Preparación para
-la clase». La suite del mismo enlace ofrece descargas de las herramientas que
-faltan y permite marcar cada una como lista. En Windows se puede descargar
-Después de guardar el diagnóstico, el módulo genera líneas de PowerShell para
+la clase». Después de guardar el diagnóstico, la suite del mismo enlace muestra
+los checks de Python, VS Code, GitHub y OpenCode y permite actualizarlos. En
+Windows, el módulo genera líneas de PowerShell para
 copiar y pegar directamente en la terminal. Incluye solo las instalaciones
 pendientes: Python y VS Code con winget, y el ZIP oficial del CLI de OpenCode
 cuando corresponda. El enlace del video de guía se
 coloca en `data-video-url` de `#installVideoLink` en `horarios.html`; se muestra
 debajo del comando cuando haya un URL HTTPS. Nada se ejecuta al abrir la página.
+En el CRM, cada invitación con acceso permite copiar el mensaje personal de
+preparación o abrirlo listo para enviar por WhatsApp; el panel no lo envía solo.
+
+El mismo enlace privado acepta solicitudes para cambiar una sesión o el grupo
+completo. La solicitud guarda los horarios alternativos en
+`crm_cambios_ia` y aparece en el CRM. Un administrador revisa cupos, acuerda
+el cambio y marca la solicitud como gestionada con una nota. La solicitud no
+mueve a nadie automáticamente de grupo.
 
 ## Insights de Instagram para Media kit
 

@@ -4,17 +4,23 @@
   const status = document.getElementById('availabilityStatus');
   const preparationForm = document.getElementById('preparationForm');
   const preparationStatus = document.getElementById('preparationStatus');
+  const rescheduleForm = document.getElementById('rescheduleForm');
+  const rescheduleStatus = document.getElementById('rescheduleStatus');
+  const preparationQuestions = document.getElementById('preparationQuestions');
+  const downloadsCard = document.getElementById('downloadsCard');
   const downloadsList = document.getElementById('downloadsList');
   const downloadsStatus = document.getElementById('downloadsStatus');
-  const installHint = document.getElementById('installHint');
   const quickInstall = document.getElementById('quickInstall');
   const quickInstallCommand = document.getElementById('quickInstallCommand');
   const copyInstallCommand = document.getElementById('copyInstallCommand');
   const copyInstallStatus = document.getElementById('copyInstallStatus');
   const installVideoLink = document.getElementById('installVideoLink');
+  const editPreparation = document.getElementById('editPreparation');
   const token = location.hash.slice(1).trim();
   const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
     && new URLSearchParams(location.search).has('preview-preparacion');
+  const reschedulePreview = ['localhost', '127.0.0.1'].includes(location.hostname)
+    && new URLSearchParams(location.search).has('preview-reagendar');
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const blocks = [
     ['09', '09:00–11:00'], ['12', '12:00–14:00'],
@@ -36,7 +42,6 @@
   }
 
   function renderDownloads() {
-    installHint.hidden = savedPreparation;
     const pending = [];
     for (const row of downloadsList.querySelectorAll('.download-row')) {
       const checkbox = row.querySelector('[name="herramienta"]');
@@ -48,6 +53,17 @@
     quickInstall.hidden = !savedPreparation || selectedSystem !== 'windows'
       || !pending.some(key => key !== 'github');
     quickInstallCommand.textContent = buildTerminalScript(pending);
+  }
+
+  function showRequirements() {
+    preparationQuestions.hidden = true;
+    downloadsCard.hidden = false;
+    renderDownloads();
+  }
+
+  function showQuestions() {
+    downloadsCard.hidden = true;
+    preparationQuestions.hidden = false;
   }
 
   function buildTerminalScript(pending) {
@@ -204,12 +220,39 @@
       if (saved.actualizado_at) {
         savedPreparation = true;
         setPreparationStatus('Ya guardamos tus respuestas. Puedes actualizarlas.', 'success');
+        showRequirements();
+      } else {
+        showQuestions();
       }
-      renderDownloads();
     } catch (error) {
       card.hidden = false;
       preparationForm.hidden = true;
       setPreparationStatus(error.message, 'error');
+    }
+  }
+
+  async function loadReschedule() {
+    const card = rescheduleForm.closest('.reschedule-card');
+    try {
+      const saved = await rpc('ver_cambio_ia', { p_token: token });
+      card.hidden = false;
+      if (saved.alcance) {
+        const option = rescheduleForm.querySelector(`[name="alcance"][value="${saved.alcance}"]`);
+        if (option) option.checked = true;
+      }
+      rescheduleForm.elements.detalle.value = saved.detalle || '';
+      if (saved.estado === 'pendiente') {
+        rescheduleStatus.textContent = 'Recibimos tu solicitud. Puedes corregirla aquí mientras la revisamos.';
+        rescheduleStatus.dataset.state = 'success';
+      } else if (saved.estado === 'gestionado') {
+        rescheduleStatus.textContent = 'Tu solicitud anterior ya fue gestionada. Puedes enviar otra si cambió tu disponibilidad.';
+        rescheduleStatus.dataset.state = 'success';
+      }
+    } catch (error) {
+      card.hidden = false;
+      rescheduleForm.hidden = true;
+      rescheduleStatus.textContent = error.message;
+      rescheduleStatus.dataset.state = 'error';
     }
   }
 
@@ -228,12 +271,14 @@
         `Ayúdanos a cerrar los grupos: responde antes del ${deadline} (hora de Ciudad de México). Después te escribiremos con tu grupo.`;
       const data = await rpc('ver_horarios', { p_token: token });
       await loadPreparation();
+      await loadReschedule();
       document.getElementById('courseName').textContent = data.curso;
       document.getElementById('availabilityComment').value = data.comentario || '';
       draw(data.opciones || []);
       noSlots.checked = Boolean(data.sin_bloques);
       form.hidden = Date.now() >= closingTime;
       if (form.hidden) {
+        form.closest('main > section.card').hidden = true;
         setStatus('La votación ya cerró. Te escribiremos con tu grupo.', 'success');
         return;
       }
@@ -274,11 +319,6 @@
   });
 
   preparationForm.addEventListener('change', async event => {
-    if (event.target.name === 'sistema' && savedPreparation) {
-      savedPreparation = false;
-      setPreparationStatus('Guarda tu preparación para actualizar las descargas.', '');
-    }
-    if (['herramienta', 'sistema'].includes(event.target.name)) renderDownloads();
     if (event.target.name === 'herramienta' && savedPreparation && !localPreview) {
       const input = event.target;
       downloadsStatus.textContent = 'Guardando avance…';
@@ -328,9 +368,38 @@
       setPreparationStatus(localPreview
         ? 'Vista previa: el diagnóstico se guardó solo en esta pestaña.'
         : '¡Listo! Guardamos tus respuestas para preparar la clase.', 'success');
-      renderDownloads();
+      showRequirements();
     } catch (error) { setPreparationStatus(error.message, 'error'); }
     finally { button.disabled = false; }
+  });
+
+  editPreparation.addEventListener('click', () => {
+    showQuestions();
+    setPreparationStatus('Puedes actualizar tus respuestas y volver a guardarlas.', '');
+    preparationQuestions.scrollIntoView({ block: 'start' });
+  });
+
+  rescheduleForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!rescheduleForm.reportValidity()) return;
+    const button = rescheduleForm.querySelector('button[type="submit"]');
+    const data = new FormData(rescheduleForm);
+    button.disabled = true;
+    rescheduleStatus.textContent = 'Enviando solicitud…';
+    rescheduleStatus.dataset.state = '';
+    try {
+      if (!reschedulePreview) await rpc('solicitar_cambio_ia', {
+        p_token: token, p_alcance: data.get('alcance'),
+        p_detalle: String(data.get('detalle') || '').trim(),
+      });
+      rescheduleStatus.textContent = reschedulePreview
+        ? 'Vista previa: solicitud simulada. No se envió nada.'
+        : 'Recibimos tu solicitud. Revisaremos los lugares y te confirmaremos el cambio.';
+      rescheduleStatus.dataset.state = 'success';
+    } catch (error) {
+      rescheduleStatus.textContent = error.message;
+      rescheduleStatus.dataset.state = 'error';
+    } finally { button.disabled = false; }
   });
 
   copyInstallCommand.addEventListener('click', async () => {
@@ -354,6 +423,10 @@
     document.querySelector('main > section.card').hidden = true;
     preparationForm.closest('.preparation-card').hidden = false;
     setPreparationStatus('Vista previa local: puedes probar el flujo sin enviar respuestas.');
-    renderDownloads();
+    showQuestions();
+  } else if (reschedulePreview) {
+    document.querySelector('main > section.card').hidden = true;
+    rescheduleForm.closest('.reschedule-card').hidden = false;
+    rescheduleStatus.textContent = 'Vista previa local: puedes probar la solicitud sin enviarla.';
   } else { load(); }
 })();

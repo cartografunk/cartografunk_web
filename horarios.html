@@ -6,12 +6,12 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
-  <title>Votación de horarios · Cartografunk</title>
+  <title>Tu curso · Cartografunk</title>
   <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-  <link rel="stylesheet" href="/assets/css/horarios.css?v=8">
+  <link rel="stylesheet" href="/assets/css/horarios.css?v=10">
 </head>
 <body>
-  <header><a href="/">CARTOGRAFUNK</a><span>Cursos · Disponibilidad</span></header>
+  <header><a href="/">CARTOGRAFUNK</a><span>Cursos · Tu suite</span></header>
   <main>
     <section class="card" aria-labelledby="title">
       <p class="eyebrow">Votación de horarios</p>
@@ -34,6 +34,7 @@
       <h2 id="preparationTitle">Prepara tu espacio de trabajo</h2>
       <p>Estas respuestas nos ayudan a elegir ejemplos y enviarte ayuda antes de la clase. Puedes actualizarlas después.</p>
       <form id="preparationForm">
+        <div id="preparationQuestions">
         <div class="preparation-grid">
           <fieldset class="preparation-os"><legend>Sistema operativo</legend>
             <div class="preparation-choices">
@@ -72,11 +73,12 @@
         </fieldset>
         <label class="comment-label" for="preparationTask">¿Qué tarea concreta te gustaría resolver? (opcional, salvo que elijas «Otro»)</label>
         <textarea id="preparationTask" name="tarea_concreta" maxlength="300" rows="2" placeholder="Una o dos frases bastan. Evita incluir datos sensibles."></textarea>
-        <section id="downloadsCard" class="downloads-card" aria-labelledby="downloadsTitle">
+        <button type="submit">Guardar mi preparación</button>
+        </div>
+        <section id="downloadsCard" class="downloads-card" aria-labelledby="downloadsTitle" hidden>
           <p class="eyebrow">Tu suite · Preparación</p>
           <h3 id="downloadsTitle">Requisitos y descargas</h3>
-          <p>Vas a necesitar instalar lo siguiente, marca si ya tienes alguno:</p>
-          <p id="installHint">Guarda tu preparación para ver las descargas y el comando de instalación según lo que te falte.</p>
+          <p>Marca lo que ya tienes. Los enlaces y el script se ajustan a lo que te falte.</p>
           <div id="downloadsList" class="downloads-list">
             <div class="download-row">
               <label class="download-check"><input type="checkbox" name="herramienta" value="python"> Python</label>
@@ -104,14 +106,31 @@
             <a id="installVideoLink" class="install-video-link" data-video-url="" hidden target="_blank" rel="noopener noreferrer">Ver video: instalación automática paso a paso</a>
           </div>
           <p id="downloadsStatus" role="status" aria-live="polite"></p>
+          <button id="editPreparation" class="edit-preparation" type="button">Editar mis respuestas</button>
         </section>
-        <button type="submit">Guardar mi preparación</button>
       </form>
       <p id="preparationStatus" role="status" aria-live="polite"></p>
       <p class="privacy-note">Usaremos estas respuestas para preparar las sesiones y ofrecerte ayuda técnica. <a href="/privacidad" rel="noreferrer">Política de privacidad</a>.</p>
     </section>
+    <section class="card reschedule-card" aria-labelledby="rescheduleTitle" hidden>
+      <p class="eyebrow">Tu grupo</p>
+      <h2 id="rescheduleTitle">¿Necesitas cambiar de horario?</h2>
+      <p>Cuéntanos qué cambió y qué horario te serviría. Revisaremos los lugares disponibles y te confirmaremos el cambio antes de mover tu grupo.</p>
+      <form id="rescheduleForm">
+        <fieldset><legend>¿Qué necesitas cambiar?</legend>
+          <div class="preparation-choices">
+            <label><input type="radio" name="alcance" value="una_sesion" required> Una sesión</label>
+            <label><input type="radio" name="alcance" value="grupo_completo"> El grupo completo</label>
+          </div>
+        </fieldset>
+        <label class="comment-label" for="rescheduleDetail">¿Qué días y horas podrías?</label>
+        <textarea id="rescheduleDetail" name="detalle" minlength="10" maxlength="500" required placeholder="Ej. No podré el sábado a las 6 pm; sí puedo el domingo al mediodía."></textarea>
+        <button type="submit">Solicitar cambio de horario</button>
+      </form>
+      <p id="rescheduleStatus" role="status" aria-live="polite"></p>
+    </section>
   </main>
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/horarios.js?v=12"></script>
+  <script src="/assets/js/horarios.js?v=14"></script>
 </body>
 </html>

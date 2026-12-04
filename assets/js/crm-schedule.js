@@ -25,6 +25,10 @@
     return `${location.origin}/horarios#${token}`;
   }
 
+  function preparationMessage(person) {
+    return `Hola ${person.nombre}. Antes de la primera sesión, responde este formulario para preparar la clase: ${pollUrl(person.token)}\n\nAl enviarlo aparecerán los requisitos, las descargas y, si usas Windows, un script para instalar lo que te falte. En ese mismo enlace puedes solicitar un cambio de horario si lo necesitas.`;
+  }
+
   function closingText(value) {
     const date = new Date(value);
     const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', day: 'numeric' }).format(date);
@@ -163,6 +167,15 @@
           catch { status('No se pudo copiar. Intenta desde un navegador con acceso al portapapeles.', 'error'); }
         });
         row.append(copy);
+        const copyPreparation = node('button', 'Copiar mensaje de preparación', 'secondary-button');
+        copyPreparation.type = 'button';
+        copyPreparation.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(preparationMessage(person));
+            status(`Mensaje de preparación de ${person.nombre} copiado.`, 'success');
+          } catch { status('No se pudo copiar el mensaje. Intenta desde un navegador con acceso al portapapeles.', 'error'); }
+        });
+        row.append(copyPreparation);
         const rawDigits = String(person.whatsapp || '').replace(/\D/g, '');
         const digits = rawDigits.length === 10 ? `52${rawDigits}` : rawDigits;
         if (/^\d{10,15}$/.test(digits)) {
@@ -174,6 +187,11 @@
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           row.append(link);
+          const preparationLink = node('a', 'WhatsApp preparación');
+          preparationLink.href = `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(preparationMessage(person))}`;
+          preparationLink.target = '_blank';
+          preparationLink.rel = 'noopener noreferrer';
+          row.append(preparationLink);
         }
       } else row.append(node('span', 'Genera los enlaces para invitar'));
       container.append(row);
