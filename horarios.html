@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
   <title>Votación de horarios · Cartografunk</title>
   <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-  <link rel="stylesheet" href="/assets/css/horarios.css?v=5">
+  <link rel="stylesheet" href="/assets/css/horarios.css?v=6">
 </head>
 <body>
   <header><a href="/">CARTOGRAFUNK</a><span>Cursos · Disponibilidad</span></header>
@@ -51,15 +51,6 @@
             </div>
           </fieldset>
         </div>
-        <fieldset><legend>Vas a necesitar instalar lo siguiente, marca si ya tienes alguno:</legend>
-          <div class="preparation-choices">
-            <label><input type="checkbox" name="herramienta" value="python"> Python</label>
-            <label><input type="checkbox" name="herramienta" value="vscode"> VS Code</label>
-            <label><input type="checkbox" name="herramienta" value="github"> Cuenta de GitHub</label>
-            <label><input type="checkbox" name="herramienta" value="opencode"> OpenCode</label>
-          </div>
-          <p class="field-help">Si aún no tienes cuenta, puedes <a href="https://github.com/signup" target="_blank" rel="noreferrer">crear una gratis en GitHub</a> y verificar tu correo antes de clase.</p>
-        </fieldset>
         <fieldset><legend>¿Pagas alguna suscripción de IA?</legend>
           <div class="preparation-choices">
             <label><input type="checkbox" name="suscripcion" value="ninguna"> Ninguna</label>
@@ -81,28 +72,45 @@
         </fieldset>
         <label class="comment-label" for="preparationTask">¿Qué tarea concreta te gustaría resolver? (opcional, salvo que elijas «Otro»)</label>
         <textarea id="preparationTask" name="tarea_concreta" maxlength="300" rows="2" placeholder="Una o dos frases bastan. Evita incluir datos sensibles."></textarea>
+        <section id="downloadsCard" class="downloads-card" aria-labelledby="downloadsTitle">
+          <p class="eyebrow">Tu suite · Preparación</p>
+          <h3 id="downloadsTitle">Requisitos y descargas</h3>
+          <p>Vas a necesitar instalar lo siguiente, marca si ya tienes alguno:</p>
+          <div id="downloadsList" class="downloads-list">
+            <div class="download-row">
+              <label class="download-check"><input type="checkbox" name="herramienta" value="python"> Python</label>
+              <a class="download-link" href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Descargar Python</a>
+            </div>
+            <div class="download-row">
+              <label class="download-check"><input type="checkbox" name="herramienta" value="vscode"> VS Code</label>
+              <a class="download-link" href="https://code.visualstudio.com/download" target="_blank" rel="noopener noreferrer">Descargar VS Code</a>
+            </div>
+            <div class="download-row">
+              <label class="download-check"><input type="checkbox" name="herramienta" value="github"> Cuenta de GitHub</label>
+              <a class="download-link" href="https://github.com/signup" target="_blank" rel="noopener noreferrer">Crear cuenta gratis</a>
+            </div>
+            <div class="download-row">
+              <label class="download-check"><input type="checkbox" name="herramienta" value="opencode"> OpenCode</label>
+              <a class="download-link" href="https://opencode.ai/docs/" target="_blank" rel="noopener noreferrer">Instalar OpenCode</a>
+            </div>
+          </div>
+          <div id="quickInstall" class="quick-install" hidden>
+            <h4>Instalación rápida para Windows</h4>
+            <p>Abre PowerShell, copia este comando y pégalo. Instalará los programas que te faltan. GitHub se crea aparte.</p>
+            <code id="quickInstallCommand"></code>
+            <button id="copyInstallCommand" class="quick-install-copy" type="button">Copiar comando</button>
+            <p id="copyInstallStatus" role="status" aria-live="polite"></p>
+            <a id="installVideoLink" class="install-video-link" data-video-url="" hidden target="_blank" rel="noopener noreferrer">Ver video: instalación automática paso a paso</a>
+          </div>
+          <p id="downloadsStatus" role="status" aria-live="polite"></p>
+        </section>
         <button type="submit">Guardar mi preparación</button>
       </form>
       <p id="preparationStatus" role="status" aria-live="polite"></p>
       <p class="privacy-note">Usaremos estas respuestas para preparar las sesiones y ofrecerte ayuda técnica. <a href="/privacidad" rel="noreferrer">Política de privacidad</a>.</p>
     </section>
-    <section id="downloadsCard" class="card downloads-card" aria-labelledby="downloadsTitle" hidden>
-      <p class="eyebrow">Tu suite · Preparación</p>
-      <h2 id="downloadsTitle">Descargas pendientes</h2>
-      <p id="downloadsIntro">Te dejamos solo lo que falta. Abre cada enlace y marca la casilla cuando esté listo.</p>
-      <div id="quickInstall" class="quick-install" hidden>
-        <h3>Instalación rápida para Windows</h3>
-        <p>Abre PowerShell, copia este comando y pégalo. Instalará los programas que te faltan. GitHub se crea aparte.</p>
-        <code id="quickInstallCommand"></code>
-        <button id="copyInstallCommand" class="quick-install-copy" type="button">Copiar comando</button>
-        <p id="copyInstallStatus" role="status" aria-live="polite"></p>
-        <a id="installVideoLink" class="install-video-link" data-video-url="" hidden target="_blank" rel="noopener noreferrer">Ver video: instalación automática paso a paso</a>
-      </div>
-      <div id="downloadsList" class="downloads-list"></div>
-      <p id="downloadsStatus" role="status" aria-live="polite"></p>
-    </section>
   </main>
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/horarios.js?v=7"></script>
+  <script src="/assets/js/horarios.js?v=8"></script>
 </body>
 </html>

@@ -4,7 +4,6 @@
   const status = document.getElementById('availabilityStatus');
   const preparationForm = document.getElementById('preparationForm');
   const preparationStatus = document.getElementById('preparationStatus');
-  const downloadsCard = document.getElementById('downloadsCard');
   const downloadsList = document.getElementById('downloadsList');
   const downloadsStatus = document.getElementById('downloadsStatus');
   const quickInstall = document.getElementById('quickInstall');
@@ -15,16 +14,6 @@
   const token = location.hash.slice(1).trim();
   const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname)
     && new URLSearchParams(location.search).has('preview-preparacion');
-  const downloads = [
-    { key: 'python', title: 'Python', action: 'Descargar Python', url: 'https://www.python.org/downloads/',
-      hint: 'Instálalo y comprueba que abre desde la terminal.' },
-    { key: 'vscode', title: 'VS Code', action: 'Descargar VS Code', url: 'https://code.visualstudio.com/download',
-      hint: 'Instálalo y abre el editor al menos una vez.' },
-    { key: 'github', title: 'Cuenta de GitHub', action: 'Crear cuenta gratis', url: 'https://github.com/signup',
-      hint: 'Verifica tu correo y comprueba que puedes iniciar sesión.' },
-    { key: 'opencode', title: 'OpenCode', action: 'Ver descarga e instalación', url: 'https://opencode.ai/docs/',
-      hint: 'Sigue las instrucciones para tu sistema y comprueba que responde.' },
-  ];
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const blocks = [
     ['09', '09:00–11:00'], ['12', '12:00–14:00'],
@@ -33,6 +22,7 @@
   const noSlots = document.getElementById('noSlots');
   const recommended = (day, hour) => day <= 5 ? hour === '19' : ['09', '12', '16'].includes(hour);
   let closingTime;
+  let savedPreparation = false;
 
   function setStatus(text, state = '') {
     status.textContent = text;
@@ -45,45 +35,19 @@
   }
 
   function renderDownloads() {
-    const pending = downloads.filter(item => !preparationForm.querySelector(`[name="herramienta"][value="${item.key}"]`).checked);
+    const pending = [];
+    for (const row of downloadsList.querySelectorAll('.download-row')) {
+      const checkbox = row.querySelector('[name="herramienta"]');
+      row.querySelector('.download-link').hidden = checkbox.checked;
+      row.classList.toggle('download-ready', checkbox.checked);
+      if (!checkbox.checked) pending.push(checkbox.value);
+    }
     const windows = preparationForm.querySelector('[name="sistema"][value="windows"]').checked;
-    quickInstall.hidden = !windows || !pending.some(item => item.key !== 'github');
+    quickInstall.hidden = !windows || !pending.some(key => key !== 'github');
     const pendingFlags = { python: '-Python', vscode: '-VSCode', opencode: '-OpenCode' };
     const installerUrl = `${location.origin}/assets/downloads/preparar_curso_windows.ps1`;
-    const flags = pending.map(item => pendingFlags[item.key]).filter(Boolean).join(' ');
+    const flags = pending.map(key => pendingFlags[key]).filter(Boolean).join(' ');
     quickInstallCommand.textContent = `$p=Join-Path $env:TEMP 'cartografunk-preparar.ps1'; try { Invoke-WebRequest '${installerUrl}' -UseBasicParsing -OutFile $p -ErrorAction Stop; powershell -NoProfile -ExecutionPolicy Bypass -File $p ${flags} } catch { Write-Error $_ }`;
-    downloadsList.replaceChildren();
-    downloadsCard.hidden = false;
-    if (!pending.length) {
-      const complete = document.createElement('p');
-      complete.className = 'downloads-complete';
-      complete.textContent = '¡Todo listo! Ya tienes las cuatro herramientas preparadas.';
-      downloadsList.append(complete);
-      return;
-    }
-    for (const item of pending) {
-      const row = document.createElement('div');
-      row.className = 'download-row';
-      const info = document.createElement('div');
-      const title = document.createElement('h3');
-      title.textContent = item.title;
-      const hint = document.createElement('p');
-      hint.textContent = item.hint;
-      const link = document.createElement('a');
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = item.action;
-      info.append(title, hint, link);
-      const done = document.createElement('label');
-      done.className = 'download-done';
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.dataset.tool = item.key;
-      done.append(checkbox, document.createTextNode(item.key === 'github' ? 'Ya tengo mi cuenta' : 'Ya lo tengo'));
-      row.append(info, done);
-      downloadsList.append(row);
-    }
   }
 
   async function savePreparation() {
@@ -196,9 +160,10 @@
       }
       preparationForm.elements.tarea_concreta.value = saved.tarea_concreta || '';
       if (saved.actualizado_at) {
+        savedPreparation = true;
         setPreparationStatus('Ya guardamos tus respuestas. Puedes actualizarlas.', 'success');
-        renderDownloads();
       }
+      renderDownloads();
     } catch (error) {
       card.hidden = false;
       preparationForm.hidden = true;
@@ -266,8 +231,23 @@
     finally { button.disabled = false; }
   });
 
-  preparationForm.addEventListener('change', event => {
-    if (localPreview && ['herramienta', 'sistema'].includes(event.target.name)) renderDownloads();
+  preparationForm.addEventListener('change', async event => {
+    if (['herramienta', 'sistema'].includes(event.target.name)) renderDownloads();
+    if (event.target.name === 'herramienta' && savedPreparation && !localPreview) {
+      const input = event.target;
+      downloadsStatus.textContent = 'Guardando avance…';
+      downloadsStatus.dataset.state = '';
+      try {
+        await savePreparation();
+        downloadsStatus.textContent = 'Requisitos actualizados.';
+        downloadsStatus.dataset.state = 'success';
+      } catch (error) {
+        input.checked = !input.checked;
+        renderDownloads();
+        downloadsStatus.textContent = error.message;
+        downloadsStatus.dataset.state = 'error';
+      }
+    }
     if (event.target.name !== 'suscripcion') return;
     const none = preparationForm.querySelector('[name="suscripcion"][value="ninguna"]');
     if (event.target === none && none.checked) {
@@ -296,35 +276,11 @@
     setPreparationStatus('Guardando…');
     try {
       await savePreparation();
+      savedPreparation = true;
       setPreparationStatus('¡Listo! Guardamos tus respuestas para preparar la clase.', 'success');
       renderDownloads();
     } catch (error) { setPreparationStatus(error.message, 'error'); }
     finally { button.disabled = false; }
-  });
-
-  downloadsList.addEventListener('change', async event => {
-    const checkbox = event.target.closest('input[data-tool]');
-    if (!checkbox || !checkbox.checked) return;
-    const input = preparationForm.querySelector(`[name="herramienta"][value="${checkbox.dataset.tool}"]`);
-    if (!input || input.checked) return;
-    input.checked = true;
-    checkbox.disabled = true;
-    downloadsStatus.textContent = 'Guardando avance…';
-    downloadsStatus.dataset.state = '';
-    try {
-      if (!localPreview) await savePreparation();
-      renderDownloads();
-      downloadsStatus.textContent = localPreview
-        ? 'Vista previa: quitamos esa tarea solo en esta pestaña.'
-        : 'Avance guardado. Ya quitamos esa tarea de tus pendientes.';
-      downloadsStatus.dataset.state = 'success';
-    } catch (error) {
-      input.checked = false;
-      checkbox.checked = false;
-      checkbox.disabled = false;
-      downloadsStatus.textContent = error.message;
-      downloadsStatus.dataset.state = 'error';
-    }
   });
 
   copyInstallCommand.addEventListener('click', async () => {
