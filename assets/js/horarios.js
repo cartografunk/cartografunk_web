@@ -47,10 +47,48 @@
     const selectedSystem = preparationForm.querySelector('[name="sistema"]:checked')?.value;
     quickInstall.hidden = !savedPreparation || selectedSystem !== 'windows'
       || !pending.some(key => key !== 'github');
-    const pendingFlags = { python: '-Python', vscode: '-VSCode', opencode: '-OpenCode' };
-    const installerUrl = `${location.origin}/assets/downloads/preparar_curso_windows.ps1`;
-    const flags = pending.map(key => pendingFlags[key]).filter(Boolean).join(' ');
-    quickInstallCommand.textContent = `$p=Join-Path $env:TEMP 'cartografunk-preparar.ps1'; try { Invoke-WebRequest '${installerUrl}' -UseBasicParsing -OutFile $p -ErrorAction Stop; powershell -NoProfile -ExecutionPolicy Bypass -File $p ${flags} } catch { Write-Error $_ }`;
+    quickInstallCommand.textContent = buildTerminalScript(pending);
+  }
+
+  function buildTerminalScript(pending) {
+    const lines = ["& {", "  $ErrorActionPreference = 'Stop'"];
+    if (pending.includes('python') || pending.includes('vscode')) {
+      lines.push("  if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw 'Falta winget. Instala App Installer desde Microsoft Store.' }");
+    }
+    if (pending.includes('python')) {
+      lines.push('  winget install --id Python.Python.3.14 --exact --source winget --scope user --accept-package-agreements --accept-source-agreements --disable-interactivity');
+      lines.push("  if ($LASTEXITCODE -ne 0) { throw 'No se pudo instalar Python.' }");
+    }
+    if (pending.includes('vscode')) {
+      lines.push('  winget install --id Microsoft.VisualStudioCode --exact --source winget --scope user --accept-package-agreements --accept-source-agreements --disable-interactivity');
+      lines.push("  if ($LASTEXITCODE -ne 0) { throw 'No se pudo instalar VS Code.' }");
+    }
+    if (pending.includes('opencode')) {
+      lines.push("  $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()");
+      lines.push("  if ($arch -eq 'X64') { $archive = 'opencode-windows-x64.zip' } elseif ($arch -eq 'Arm64') { $archive = 'opencode-windows-arm64.zip' } else { throw 'Arquitectura no compatible con OpenCode.' }");
+      lines.push("  $work = Join-Path $env:TEMP ('cartografunk-' + [guid]::NewGuid().ToString('N'))");
+      lines.push("  $zip = Join-Path $work $archive");
+      lines.push("  $unpacked = Join-Path $work 'opencode'");
+      lines.push("  $destination = Join-Path $env:LOCALAPPDATA 'Cartografunk\\bin'");
+      lines.push("  New-Item -ItemType Directory -Path $work, $unpacked -Force | Out-Null");
+      lines.push("  try {");
+      lines.push('    Invoke-WebRequest -Uri "https://opencode.ai/update/api/latest/cli/opencode/$archive" -OutFile $zip -UseBasicParsing');
+      lines.push("    Expand-Archive -LiteralPath $zip -DestinationPath $unpacked -Force");
+      lines.push("    $binary = Get-ChildItem -LiteralPath $unpacked -Filter opencode.exe -File -Recurse | Select-Object -First 1");
+      lines.push("    if (-not $binary) { throw 'La descarga no contenía opencode.exe.' }");
+      lines.push("    New-Item -ItemType Directory -Path $destination -Force | Out-Null");
+      lines.push("    Copy-Item -LiteralPath $binary.FullName -Destination (Join-Path $destination 'opencode.exe') -Force");
+      lines.push("    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')");
+      lines.push("    if (-not $userPath) { $userPath = '' }");
+      lines.push("    if (($userPath -split ';') -notcontains $destination) { [Environment]::SetEnvironmentVariable('Path', (($userPath.TrimEnd(';') + ';' + $destination).TrimStart(';')), 'User') }");
+      lines.push("    if (($env:Path -split ';') -notcontains $destination) { $env:Path += ';' + $destination }");
+      lines.push("    & (Join-Path $destination 'opencode.exe') --version");
+      lines.push("    if ($LASTEXITCODE -ne 0) { throw 'OpenCode no pudo iniciarse.' }");
+      lines.push("  } finally { if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force } }");
+    }
+    lines.push("  Write-Host 'Instalación terminada. Abre otra terminal para usar los programas.'");
+    lines.push('}');
+    return lines.join('\n');
   }
 
   async function savePreparation() {
@@ -298,7 +336,7 @@
   copyInstallCommand.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(quickInstallCommand.textContent);
-      copyInstallStatus.textContent = 'Comando copiado. Pégalo en PowerShell y presiona Enter.';
+      copyInstallStatus.textContent = 'Script copiado. Pégalo en PowerShell y presiona Enter.';
       copyInstallStatus.dataset.state = 'success';
     } catch {
       copyInstallStatus.textContent = 'No se pudo copiar. Selecciona el comando de arriba y cópialo manualmente.';

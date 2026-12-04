@@ -56,7 +56,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .quick-install{margin-top:1.25rem;padding:1rem;border:1px solid #a9c4e0;border-radius:10px;background:#eef5fd}
 .quick-install h4{margin:0;font-size:1.05rem}
 .quick-install p{margin:.45rem 0}
-.quick-install code{display:block;overflow-x:auto;padding:.7rem;background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.quick-install code{display:block;max-height:20rem;overflow:auto;padding:.7rem;background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .quick-install-copy{margin-top:.75rem}
 .install-video-link{display:inline-block;margin-top:.5rem;font-weight:700}
 .install-video-link[hidden]{display:none}

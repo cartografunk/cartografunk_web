@@ -96,10 +96,10 @@ respuestas se guardan mediante las RPC de
 público a la tabla. El panel privado muestra las respuestas en «Preparación para
 la clase». La suite del mismo enlace ofrece descargas de las herramientas que
 faltan y permite marcar cada una como lista. En Windows se puede descargar
-`assets/downloads/preparar_curso_windows.ps1`: después de guardar el diagnóstico,
-el módulo genera un comando de PowerShell para copiar y pegar que descarga este
-archivo y le pasa solo las opciones de los programas pendientes. Instala Python y VS Code con winget y
-descarga el CLI de OpenCode cuando corresponda. El enlace del video de guía se
+Después de guardar el diagnóstico, el módulo genera líneas de PowerShell para
+copiar y pegar directamente en la terminal. Incluye solo las instalaciones
+pendientes: Python y VS Code con winget, y el ZIP oficial del CLI de OpenCode
+cuando corresponda. El enlace del video de guía se
 coloca en `data-video-url` de `#installVideoLink` en `horarios.html`; se muestra
 debajo del comando cuando haya un URL HTTPS. Nada se ejecuta al abrir la página.
 
