@@ -16,6 +16,7 @@ const rootFiles = [
   "cursos.html",
   "crm.html",
   "horarios.html",
+  "agenda-individual.html",
   "pago.html",
   "servicios.html",
   "proyectos.html",
