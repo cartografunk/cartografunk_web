@@ -6,6 +6,7 @@
   const preparationStatus = document.getElementById('preparationStatus');
   const downloadsList = document.getElementById('downloadsList');
   const downloadsStatus = document.getElementById('downloadsStatus');
+  const installHint = document.getElementById('installHint');
   const quickInstall = document.getElementById('quickInstall');
   const quickInstallCommand = document.getElementById('quickInstallCommand');
   const copyInstallCommand = document.getElementById('copyInstallCommand');
@@ -35,15 +36,16 @@
   }
 
   function renderDownloads() {
+    installHint.hidden = savedPreparation;
     const pending = [];
     for (const row of downloadsList.querySelectorAll('.download-row')) {
       const checkbox = row.querySelector('[name="herramienta"]');
-      row.querySelector('.download-link').hidden = checkbox.checked;
+      row.querySelector('.download-link').hidden = !savedPreparation || checkbox.checked;
       row.classList.toggle('download-ready', checkbox.checked);
       if (!checkbox.checked) pending.push(checkbox.value);
     }
     const selectedSystem = preparationForm.querySelector('[name="sistema"]:checked')?.value;
-    quickInstall.hidden = (selectedSystem && selectedSystem !== 'windows')
+    quickInstall.hidden = !savedPreparation || selectedSystem !== 'windows'
       || !pending.some(key => key !== 'github');
     const pendingFlags = { python: '-Python', vscode: '-VSCode', opencode: '-OpenCode' };
     const installerUrl = `${location.origin}/assets/downloads/preparar_curso_windows.ps1`;
@@ -52,6 +54,7 @@
   }
 
   async function savePreparation() {
+    if (localPreview) return;
     const data = new FormData(preparationForm);
     await rpc('guardar_preparacion_ia_v2', {
       p_token: token,
@@ -233,6 +236,10 @@
   });
 
   preparationForm.addEventListener('change', async event => {
+    if (event.target.name === 'sistema' && savedPreparation) {
+      savedPreparation = false;
+      setPreparationStatus('Guarda tu preparación para actualizar las descargas.', '');
+    }
     if (['herramienta', 'sistema'].includes(event.target.name)) renderDownloads();
     if (event.target.name === 'herramienta' && savedPreparation && !localPreview) {
       const input = event.target;
@@ -240,6 +247,7 @@
       downloadsStatus.dataset.state = '';
       try {
         await savePreparation();
+        renderDownloads();
         downloadsStatus.textContent = 'Requisitos actualizados.';
         downloadsStatus.dataset.state = 'success';
       } catch (error) {
@@ -249,6 +257,7 @@
         downloadsStatus.dataset.state = 'error';
       }
     }
+    if (event.target.name === 'herramienta' && savedPreparation && localPreview) renderDownloads();
     if (event.target.name !== 'suscripcion') return;
     const none = preparationForm.querySelector('[name="suscripcion"][value="ninguna"]');
     if (event.target === none && none.checked) {
@@ -278,7 +287,9 @@
     try {
       await savePreparation();
       savedPreparation = true;
-      setPreparationStatus('¡Listo! Guardamos tus respuestas para preparar la clase.', 'success');
+      setPreparationStatus(localPreview
+        ? 'Vista previa: el diagnóstico se guardó solo en esta pestaña.'
+        : '¡Listo! Guardamos tus respuestas para preparar la clase.', 'success');
       renderDownloads();
     } catch (error) { setPreparationStatus(error.message, 'error'); }
     finally { button.disabled = false; }
@@ -304,8 +315,7 @@
   if (localPreview) {
     document.querySelector('main > section.card').hidden = true;
     preparationForm.closest('.preparation-card').hidden = false;
-    preparationForm.querySelector('button[type="submit"]').disabled = true;
-    setPreparationStatus('Vista previa local: el envío está desactivado.');
+    setPreparationStatus('Vista previa local: puedes probar el flujo sin enviar respuestas.');
     renderDownloads();
   } else { load(); }
 })();

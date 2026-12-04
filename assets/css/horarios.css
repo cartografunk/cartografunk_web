@@ -45,6 +45,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 #preparationStatus[data-state="success"]{color:#216b4a}
 .downloads-card{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--line)}
 .downloads-card h3{font-size:clamp(1.3rem,3vw,1.65rem);line-height:1.2;margin:.2rem 0 .5rem}
+#installHint{padding:.7rem .85rem;border-radius:7px;background:#eef5fd;color:var(--ink);font-size:.9rem}
 .downloads-list{display:grid;gap:.65rem;margin-top:1.25rem}
 .download-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem;border:1px solid var(--line);border-radius:10px}
 .download-row.download-ready{background:#effaf4;border-color:#b5ddca}
