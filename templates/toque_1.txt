@@ -1,13 +1,11 @@
 Hola {{nombre}}, buen día 🤠
 
-Ya se están armando los grupos del curso de IA y hay {{n_horarios}}:
+El curso de IA tiene tres sesiones. Estamos reuniendo las preferencias de horario para formar los grupos.
 
-{{grupos}}
+Para apartar tu lugar, entra aquí y cubre el anticipo de {{anticipo}} (el resto lo puedes completar antes de la última sesión): {{enlace}}
 
-Tres sesiones, mismo horario cada semana
-
-Para apartar tu lugar y elegir horario se cubre un anticipo de {{anticipo}} (el resto lo puedes completar antes de la última sesión): {{enlace}}
+Al subir tu comprobante podrás elegir los horarios tentativos que te sirven. Después te confirmaré el grupo y las fechas.
 
 Cierro la elección el {{cierre_texto}}
 
-Si ya no te interesa, dime sin pena y te dejo para la próxima
+Si ya no te interesa, dime sin pena y te dejo para la próxima.

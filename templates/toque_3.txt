@@ -1,5 +1,5 @@
-{{nombre}}, mañana a las 8 pm cierro la elección de horarios del curso de IA 🙌
+{{nombre}}, mañana a las 8 pm cierro la elección de horarios tentativos del curso de IA 🙌
 
-Para quedar dentro, tu enlace con el anticipo de {{anticipo}} es este: {{enlace}}
+Para apartar tu lugar, sube tu comprobante del anticipo de {{anticipo}} y elige los horarios que te sirven aquí: {{enlace}}
 
 Si ya no puedes esta vez, sin problema, te aviso de la próxima

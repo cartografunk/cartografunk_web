@@ -27,38 +27,6 @@
     }).trim();
   }
 
-  function tentativeSlots(invitations) {
-    const voters = invitations.filter(person => person.pago_habilitado && person.respondio_at && person.opciones?.length);
-    if (!voters.length) return [];
-    let best = null;
-    for (let mask = 1; mask < 128; mask++) {
-      const days = Array.from({ length: 7 }, (_, index) => index + 1)
-        .filter(day => mask & (1 << (day - 1)));
-      if (best && days.length > best.days.length) continue;
-      if (!voters.every(person => person.opciones.some(option => days.includes(Number(option[0]))))) continue;
-      const remaining = new Set(voters.map(person => person.inscripcion_id));
-      const slots = [];
-      while (remaining.size) {
-        const candidates = [...new Set(voters.flatMap(person => person.opciones))]
-          .filter(option => days.includes(Number(option[0])))
-          .map(option => ({ option, people: voters.filter(person =>
-            remaining.has(person.inscripcion_id) && person.opciones.includes(option)) }))
-          .filter(candidate => candidate.people.length)
-          .sort((a, b) => b.people.length - a.people.length ||
-            b.people.filter(person => person.precio_completo).length -
-              a.people.filter(person => person.precio_completo).length ||
-            a.option.localeCompare(b.option));
-        if (!candidates.length) break;
-        slots.push(candidates[0].option);
-        candidates[0].people.forEach(person => remaining.delete(person.inscripcion_id));
-      }
-      if (remaining.size) continue;
-      if (!best || days.length < best.days.length ||
-        (days.length === best.days.length && slots.length < best.slots.length)) best = { days, slots };
-    }
-    return best?.slots || [];
-  }
-
   async function preview(id) {
     const tab = window.open('about:blank', '_blank');
     if (tab) tab.opener = null;
@@ -102,7 +70,7 @@
     const dueSecond = contact.toque_1_at && Date.now() >= Date.parse(contact.toque_1_at) + 48 * 3600000;
     let followupLabel;
     if (pendingScholarship) followupLabel = 'Beca pendiente de decisión';
-    else if (paid >= minimum) followupLabel = 'Anticipo registrado · siguiente paso: votación de horarios';
+    else if (paid >= minimum) followupLabel = 'Anticipo registrado · elegir horarios tentativos; después confirmar grupo';
     else if (contact.toque_3_at) followupLabel = 'Toque 3 de 3 enviado · seguimiento cerrado';
     else if (contact.toque_2_at) followupLabel = `Toque 2 de 3 enviado · último aviso el ${
       new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City',
@@ -111,7 +79,7 @@
       dueSecond ? 'disponible' : 'programado 48 horas después del envío'}`;
     else followupLabel = 'Toque 1 de 3 pendiente';
     $('paymentFollowupState').textContent = followupLabel;
-    $('openPaymentWhatsapp').textContent = paid >= minimum ? 'Abrir WhatsApp con votación de horarios'
+    $('openPaymentWhatsapp').textContent = paid >= minimum ? 'Abrir WhatsApp para elegir horarios tentativos'
       : contact.toque_3_at ? 'Último aviso enviado'
       : contact.toque_2_at ? today === lastDay ? 'Enviar último aviso · toque 3' : 'Último aviso pendiente'
       : contact.toque_1_at ? dueSecond ? 'Enviar recordatorio · toque 2' : 'Insistir ahora · toque 2'
@@ -239,22 +207,6 @@
     const close = new Date(scheduleConfig.cierre_at);
     if (!Number.isFinite(close.getTime())) throw new Error('No está configurado el cierre de la votación.');
     if (Date.now() >= close.getTime()) throw new Error('Ya cerró la elección de horarios.');
-    const invitations = await crm.rpc('crm_invitaciones_horario', {
-      p_curso_id: person.curso_id, p_generar: false,
-    });
-    const blocks = { '09': '9–11 am', '12': '12–2 pm', '16': '4–6 pm', '19': '7–9 pm' };
-    const days = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-    const slots = (scheduleConfig.bloques_confirmados || []).filter(option =>
-      invitations.some(voter => voter.pago_habilitado && voter.respondio_at && voter.opciones.includes(option)));
-    const proposedSlots = slots.length ? slots : tentativeSlots(invitations);
-    const slotLabel = option => {
-      const [day, hour] = option.split('-');
-      return `${days[Number(day) - 1]} ${blocks[hour]}`;
-    };
-    const groupLines = slots.map(slotLabel);
-    const proposedLines = proposedSlots.map(slotLabel);
-    if (proposedLines.some(line => line.includes('undefined')))
-      throw new Error('Hay un horario confirmado inválido. Revísalo en «Votación y grupos».');
     const contacts = await crm.rpc('crm_contacto_estados', { p_inscripcion_ids: [person.id] });
     const history = contacts[0] || {};
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City',
@@ -273,18 +225,12 @@
     else if (!history.toque_2_at && (allowEarlyReminder ||
       Date.now() >= new Date(history.toque_1_at).getTime() + 48 * 60 * 60 * 1000)) kind = 'toque_2';
     else throw new Error('Aún no corresponde otro mensaje de cobro para esta persona.');
-    if (kind === 'toque_1' && !slots.length)
-      throw new Error('Confirma al menos un horario con una persona elegible en «Votación y grupos» antes de enviar el primer mensaje.');
     if (today >= closeDay) throw new Error('Ya cerró la elección de horarios.');
     const month = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', month: 'long' }).format(close);
     const closeDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', day: 'numeric' }).format(close);
     const closeHour = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', hour: 'numeric', hour12: true }).format(close).toLowerCase().replace(':00', '').replaceAll('.', '');
     const values = { nombre: person.nombre, anticipo: `$${new Intl.NumberFormat('es-MX').format(minimum)}`,
-      enlace: link, n_horarios: slots.length === 1 ? 'un horario' : slots.length === 2 ? 'dos horarios' : `${slots.length} horarios`,
-      grupos: groupLines.join('\n'), cierre_texto: `${closeDate} de ${month} a las ${closeHour}`,
-      linea_grupos: proposedSlots.length ? `${slots.length ? 'Los horarios disponibles son' : 'Horarios tentativos que estamos armando'}:\n${proposedLines.join('\n')}\n\n` : '',
-      linea_apuntados: invitations.some(voter => voter.pago_habilitado && (voter.respondio_at || voter.token))
-        ? 'Ya hay gente apuntada, así que se va armando bien\n\n' : '' };
+      enlace: link, cierre_texto: `${closeDate} de ${month} a las ${closeHour}` };
     preparedKinds.set(person.id, kind);
     return template(kind === 'toque_1' && payment.beca_aprobada ? 'toque_1_beca' : kind, values);
   }

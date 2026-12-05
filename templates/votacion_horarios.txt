@@ -1,8 +1,8 @@
 Hola {{nombre}} ✋😔
 
-Gracias por tu pago. Te comparto una votación rápida para organizar las 3 sesiones de {{curso}}.
+Recibimos tu comprobante. Te comparto el formulario para elegir horarios tentativos de las 3 sesiones de {{curso}}.
 
-Marca todos los horarios en los que podrías asistir 📝
+Marca todos los horarios en los que podrías asistir 📝. Después te confirmaré el grupo y las fechas.
 
 Ayúdame respondiendo antes del {{cierre_texto}} (hora CDMX):
 
