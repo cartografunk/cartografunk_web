@@ -273,8 +273,6 @@
     else if (!history.toque_2_at && (allowEarlyReminder ||
       Date.now() >= new Date(history.toque_1_at).getTime() + 48 * 60 * 60 * 1000)) kind = 'toque_2';
     else throw new Error('Aún no corresponde otro mensaje de cobro para esta persona.');
-    if (kind === 'toque_1' && !slots.length)
-      throw new Error('Confirma al menos un horario con una persona elegible en «Votación y grupos» antes de enviar el primer mensaje.');
     if (today >= closeDay) throw new Error('Ya cerró la elección de horarios.');
     const month = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', month: 'long' }).format(close);
     const closeDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', day: 'numeric' }).format(close);
@@ -286,7 +284,10 @@
       linea_apuntados: invitations.some(voter => voter.pago_habilitado && (voter.respondio_at || voter.token))
         ? 'Ya hay gente apuntada, así que se va armando bien\n\n' : '' };
     preparedKinds.set(person.id, kind);
-    return template(kind === 'toque_1' && payment.beca_aprobada ? 'toque_1_beca' : kind, values);
+    const name = kind === 'toque_1'
+      ? `${payment.beca_aprobada ? 'toque_1_beca' : 'toque_1'}${slots.length ? '' : '_sin_horarios'}`
+      : kind;
+    return template(name, values);
   }
 
   async function prepareStageMessage(lead, options = {}) {
