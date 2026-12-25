@@ -274,6 +274,8 @@
 
   async function load() {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) {
+      document.getElementById('courseName').hidden = true;
+      document.getElementById('voteDeadline').hidden = true;
       setStatus('Este enlace de votación no es válido. Solicita uno nuevo a Cartografunk.', 'error');
       return;
     }
@@ -299,7 +301,11 @@
         return;
       }
       if (data.respondio_at) setStatus('Ya recibimos una respuesta. Puedes actualizarla si cambió tu disponibilidad.', 'success');
-    } catch (error) { setStatus(error.message, 'error'); }
+    } catch (error) {
+      document.getElementById('courseName').hidden = true;
+      document.getElementById('voteDeadline').hidden = true;
+      setStatus(error.message, 'error');
+    }
   }
 
   form.addEventListener('change', event => {

@@ -1,0 +1,34 @@
+/* Tipografía y controles de las herramientas privadas. Se mantiene su navegación aislada. */
+@font-face{font-family:Manrope;src:url(/assets/fonts/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(/assets/fonts/source-sans-3-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{--ink:#252631;--muted:#555764;--line:#dbd8d3;--paper:#f5f3ed;--surface:#fffefa;--bg:var(--paper);--brand:#64436f;--brand-dark:#4c3455;--alert:#973946;--alert-bg:#fff4f1;--success:#2f6049}
+body{font:400 1.055rem/1.5 "Source Sans 3",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+body>header,body>.topbar{display:flex;align-items:center;gap:.7rem 1.3rem;padding:1rem clamp(1.25rem,5vw,3.5rem);color:var(--muted);background:var(--paper);border-bottom:1px solid var(--line)}
+body>header>a,body>.topbar .brand{font:800 1.4rem/1.25 Manrope,sans-serif;color:var(--ink);letter-spacing:-.05em;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem}
+body>header>a:before{content:"";display:block;background:url("/assets/img/marca_v1a.svg") center/contain no-repeat;width:30px;height:30px;flex:none}
+.topbar .text-button{color:var(--brand)}
+.topbar-label{color:var(--muted)}
+h1,h2,h3{font-family:Manrope,sans-serif;letter-spacing:-.035em;font-weight:690;text-wrap:balance;line-height:1.18}
+:where(input,textarea,select,button){accent-color:var(--brand)}
+input:not([type=checkbox],[type=radio]),textarea,select{font-size:1rem;min-width:0;max-width:100%;border-color:#9b949e}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.card,.panel,.metric-card,.individual-session{border-color:var(--line);background:var(--surface);box-shadow:none}
+.card,.panel{border-radius:14px}
+.time-note,#installHint,.quick-install,.scope-note{background:#f0eaf2;border-color:#cdbfd2;color:var(--ink)}
+.slot:has(input:checked),.no-slots:has(input:checked),.edit-preparation:hover,.secondary-button:hover{background:#f2ebf4;border-color:var(--brand)}
+body:not(:has(.topbar)) button:not(.edit-preparation):hover{background:var(--brand-dark);color:white}
+button{min-height:42px}
+.web-inbox{overflow-wrap:anywhere}
+.web-inbox details{padding:1rem 0;border-top:1px solid var(--line)}
+.web-inbox details:last-child{padding-bottom:0}
+.web-inbox summary{font-weight:650;cursor:pointer;color:var(--brand)}
+.web-inbox details p{margin:.85rem 0}
+.web-message{white-space:pre-wrap;max-width:75ch}
+@media(max-width:500px){
+  body>.topbar{padding:1rem;gap:.6rem}
+  body>.topbar .brand{font-size:1.16rem}
+  body>.topbar .text-button{font-size:.95rem}
+  .web-inbox .pagination{flex-wrap:wrap;justify-content:flex-start}
+  .web-inbox .panel-heading{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -1,100 +1,329 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cursos · Cartografunk</title>
-<meta name="description" content="Cursos de Cartografunk: cartografía creativa y agentes de IA para avanzar tu tesis.">
-<link rel="canonical" href="https://cartografunk.com/cursos.html">
-<link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=ai-course-1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cursos · Cartografunk</title>
+  <meta name="description" content="Cursos de Cartografunk: taller de cartografía creativa y agentes de IA para hacer tu tesis." />
+  <link rel="canonical" href="https://cartografunk.com/cursos.html" />
+  <link rel="icon" type="image/webp" href="/assets/img/favicon.webp" />
+  <link rel="stylesheet" href="assets/css/cartografunk-v1.css?v=1" />
 </head>
-<body class="course-page-theme">
-<nav aria-label="Navegación principal">
-  <a href="index.html" class="nav-logo">CARTOGRAFUNK</a>
-  <ul class="nav-links">
-    <li><a href="servicios.html">Servicios</a></li>
-    <li><a href="cursos.html" aria-current="page">Cursos</a></li>
-    <li><a href="daft-metro.html">Daft Metro</a></li>
-    <li><a href="proyectos.html">Proyectos</a></li>
-    <li><a href="nosotros.html">Nosotros</a></li>
-    <li><a href="nosotros.html#contacto">Contacto</a></li>
-    <li><a href="marcas.html">Media kit</a></li>
-    <li><a href="actualidad.html">Actualidad</a></li>
-  </ul>
-</nav>
-<main>
-<section id="cursos" class="course-page">
-  <p class="s-tag section-kicker">Cursos</p>
-  <nav class="course-jump" aria-label="Cursos disponibles"><a href="#cursos">Cartografía creativa</a><a href="#agentes-ia-tesis">Agentes de IA para mi tesis</a></nav>
-  <h1 class="s-title section-title">TALLER DE<br><em>CARTOGRAFÍA</em><br>CREATIVA</h1>
-  <div class="curso-wrap"><div>
-  <p class="curso-lead text-lead">
-    ¿Estás haciendo algo para ti? Aprende a hacer mapas
-  </p>
-  <div class="curso-meta chip-list"><span class="chip">3 sesiones por Meet</span><span class="chip">No necesita experiencia previa</span><span class="chip">Cupo limitado</span></div></div>
-  <div class="course-syllabus" aria-labelledby="courseSyllabusTitle">
-  <h2 id="courseSyllabusTitle">Las tres sesiones</h2>
-  <div class="curso-sesiones content-grid"><div class="curso-sesion">
-  
-  <h3>Sesión 1 · Fundamentos de la cartografía</h3><ul><li>El conocimiento no ocupa lugar</li><li>Protocolos de la verdad</li><li>Fundamentos de una buena cartografía</li></ul></div><div class="curso-sesion">
-  
-  <h3>Sesión 2 · Tipos y componentes de mapas</h3><ul><li>Sistemas de coordenadas e información espacial</li>
-    <li>(Re)Introducción a los Sistemas de Información Geográfica</li>
-    <li>Geometrías y formatos espaciales</li>
-    <li>Mapas temáticos y de referencia</li>
-    <li>Tablas y bases de datos</li>
-    <li>Simbología y lenguaje gráfico</li>
-    </ul></div><div class="curso-sesion">
-  
-  <h3>Sesión 3 · Narrativa y composición</h3><ul><li>Construcción de narrativas con datos</li><li>Escala, grid y composición</li><li>Presentación de mapas finales</li></ul></div></div></div></div>
-  <div class="course-flow"><h3>Flujo de inscripción</h3><div class="course-flow-steps content-grid"><div class="course-flow-step"><span>01</span>Aplica al taller</div><div class="course-flow-step"><span>02</span>Revisamos horarios</div><div class="course-flow-step"><span>03</span>Confirmas tu lugar</div><div class="course-flow-step"><span>04</span>Recibes materiales</div></div></div>
-  <form id="courseForm" class="course-form"><h2>Aplica al taller</h2><p>Cuéntanos sobre ti. Los campos con * son obligatorios.</p><div class="form-row"><div class="form-group"><label for="courseName">Nombre *</label><input id="courseName" name="nombre" required></div><div class="form-group"><label for="courseEmail">Email *</label><input id="courseEmail" name="email" type="email" required></div></div><div class="form-row"><div class="form-group"><label for="courseInstagram">Instagram</label><input id="courseInstagram" name="instagram"></div><div class="form-group"><label for="courseWhatsapp">WhatsApp</label><input id="courseWhatsapp" name="whatsapp" required></div></div><div class="form-row"><div class="form-group"><label for="courseExperience">Experiencia con QGIS *</label><select id="courseExperience" name="experiencia_qgis" required><option value="">Selecciona una opción</option><option>Nunca</option><option>Lo abrí una vez</option><option>Nivel básico</option><option>Nivel intermedio</option><option>Nivel avanzado</option></select></div><div class="form-group"><label for="courseSchedule">Horario preferido *</label><select id="courseSchedule" name="horario_preferido" required><option value="">Selecciona una opción</option><option>Entre semana - Matutino</option><option>Entre semana - Vespertino</option><option>Sábado</option><option>Domingo</option></select></div></div><div class="form-group"><label for="courseDiscover">¿Qué te gustaría descubrir?</label><textarea id="courseDiscover" name="que_descubrir"></textarea></div><div class="form-group"><label for="courseWord">Primera palabra que asocias con los mapas</label><input id="courseWord" name="primera_palabra"></div><div class="form-group"><label for="courseBelief">¿Qué creencia te gustaría poner a prueba?</label><textarea id="courseBelief" name="creencia_a_probar"></textarea></div><button type="submit" class="btn btn-primary">Enviar solicitud</button><p id="courseFormStatus" role="status" aria-live="polite"></p></form>
-</section>
-<section id="agentes-ia-tesis" class="course-page course-page--ai" aria-labelledby="aiCourseTitle">
-  <p class="s-tag section-kicker">Nuevo curso</p>
-  <h2 id="aiCourseTitle" class="s-title section-title">AGENTES DE IA<br><em>PARA HACER MI TESIS</em><br>Y TODO LO QUE NO QUIERO HACER</h2>
-  <p class="curso-lead text-lead">Aprende a organizar tareas de investigación y a crear agentes de IA que te ayuden a avanzar. Tú decides qué delegar, revisas los resultados y conservas la autoría de tu trabajo.</p>
-  <div class="curso-meta chip-list"><span class="chip">3 sesiones</span><span class="chip">$1,500 MXN por el curso completo</span></div>
-  <div class="ai-course-intro">
-    <p>¿Te interesa participar? Déjanos tus datos y te contactaremos con los detalles de las sesiones y el pago.</p>
-    <p>Si el costo es una barrera, puedes solicitar una beca y proponernos un acuerdo que funcione para ambas partes.</p>
-  </div>
-  <form id="aiCourseForm" class="course-form" aria-labelledby="aiFormTitle">
-    <h3 id="aiFormTitle">Regístrate al curso</h3>
-    <p>Los campos con * son obligatorios. Enviar el formulario no reserva ni cobra tu lugar.</p>
-    <div class="form-row">
-      <div class="form-group"><label for="aiName">Nombre *</label><input id="aiName" name="nombre" autocomplete="name" required maxlength="120"></div>
-      <div class="form-group"><label for="aiAge">Edad *</label><input id="aiAge" name="edad" type="number" inputmode="numeric" min="1" max="120" required></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label for="aiResidence">Residencia (ciudad y país) *</label><input id="aiResidence" name="residencia" autocomplete="address-level2" required maxlength="160"></div>
-      <div class="form-group"><label for="aiWhatsapp">WhatsApp *</label><input id="aiWhatsapp" name="whatsapp" type="tel" autocomplete="tel" required maxlength="30"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label for="aiInstagram">Instagram (opcional)</label><input id="aiInstagram" name="instagram" autocomplete="off" maxlength="120"></div>
-      <div class="form-group"><label for="aiEmail">Correo electrónico *</label><input id="aiEmail" name="email" type="email" autocomplete="email" required maxlength="254"></div>
-    </div>
-    <fieldset class="scholarship-box">
-      <legend>Elige una opción *</legend>
-      <label class="scholarship-toggle" for="aiFullPrice"><input id="aiFullPrice" name="modalidad_costo" type="radio" value="precio_completo" required> Estoy de acuerdo con el costo de $1,500 MXN por 3 sesiones</label>
-      <label class="scholarship-toggle" for="aiScholarship"><input id="aiScholarship" name="modalidad_costo" type="radio" value="beca" required> Quiero solicitar una beca</label>
-      <div id="aiScholarshipFields" hidden>
-        <p>Cuéntanos qué podrías aportar. Puede ser difusión, documentación, apoyo en una actividad u otra idea. Si propones pagar más de $500 MXN, la beca se aprueba automáticamente; los montos de $500 o menos se revisan contigo.</p>
-        <div class="form-group"><label for="aiContribution">¿Cuánto podrías pagar por las 3 sesiones? (MXN) *</label><input id="aiContribution" name="aporte_mxn" type="number" inputmode="numeric" min="1" max="1499" step="1" placeholder="450" disabled></div>
-        <div class="form-group"><label for="aiExchange">¿Qué propones aportar para que sea un ganar-ganar? *</label><textarea id="aiExchange" name="propuesta_intercambio" maxlength="1500" placeholder="Describe algo concreto que puedas hacer y cuánto tiempo podrías dedicarle." disabled></textarea></div>
+<body class="cf-site cursos-page">
+  <header data-site-header></header>
+  <main id="contenido">
+    <noscript><p class="wrap">Para registrarte sin JavaScript, escribe a <a href="mailto:cartografunk@gmail.com">cartografunk@gmail.com</a>.</p></noscript>
+    <!-- 1. Encabezado: qué se aprende + CTA Ver cursos -->
+    <section id="cursos" class="page-hero" aria-labelledby="coursesTitle">
+      <div class="wrap">
+        <p class="eyebrow">Cursos y talleres</p>
+        <h1 id="coursesTitle" class="display">Cartografía creativa <em>y agentes de IA.</em></h1>
+        <p class="lead">Aprende a contar una historia con mapas o a organizar tu investigación con agentes de IA. Cada curso se imparte en tres sesiones.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#ofertas">Ver cursos <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-    </fieldset>
-    <p class="course-privacy-note">Usaremos tus datos para responder a tu registro y, si la solicitas, revisar tu propuesta de beca. Consulta nuestra <a href="privacidad.html">política de privacidad</a>.</p>
-    <button type="submit" class="btn btn-primary">Enviar registro</button>
-    <p id="aiCourseFormStatus" role="status" aria-live="polite"></p>
-  </form>
-</section></main>
-<footer>
-  <span class="footer-logo">CARTOGRAFUNK</span>
-  <span class="footer-copy">© 2022 · MX · MAPAS PA' QUE SE LO GOCEN</span>
-  <span class="footer-copy" style="opacity:0.4">20.5888°N 100.3899°W</span>
-</footer>
-<script src="assets/js/supabase-config.js"></script><script src="assets/js/course-form.js"></script><script src="assets/js/ai-course-form.js?v=3"></script>
-</body></html>
+    </section>
+
+    <!-- 2. Selector de las dos ofertas -->
+    <section id="ofertas" class="page-section" aria-labelledby="offersTitle">
+      <div class="wrap">
+        <div class="section-head">
+
+          <h2 id="offersTitle" class="display display--md">Elige tu curso</h2>
+        </div>
+        <div class="offer-grid">
+          <a class="offer-card" href="#taller-cartografia-creativa">
+            <span class="offer-num">01 / Cartografía creativa</span>
+            <h3>Taller de cartografía creativa</h3>
+            <p>Trabaja con información espacial y elige una escala, símbolos y una composición para presentar tu mapa.</p>
+            <span class="offer-meta"><span>3 sesiones por Meet</span><span>Sin experiencia previa</span></span>
+            <span class="offer-link">Ver taller <span aria-hidden="true">↓</span></span>
+          </a>
+          <a class="offer-card offer-card--dark" href="#agentes-ia-tesis">
+            <span class="offer-num">02 / Agentes de IA</span>
+            <h3>Agentes de IA para hacer mi tesis</h3>
+            <p>Define qué tareas delegar, cómo revisar las respuestas y cómo conservar la autoría de tu trabajo.</p>
+            <span class="offer-meta"><span>3 sesiones</span><span>$1,500 MXN en total</span></span>
+            <span class="offer-link">Ver curso de IA <span aria-hidden="true">↓</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Taller de cartografía creativa: 3 sesiones + datos prácticos + flujo + formulario -->
+    <section id="taller-cartografia-creativa" class="page-section course-block" aria-labelledby="creativeCourseTitle">
+      <div class="wrap">
+        <div class="course-intro-grid">
+          <div>
+            <p class="eyebrow">01 / Taller de cartografía creativa</p>
+            <h2 id="creativeCourseTitle" class="display display--md">Taller de <em>cartografía creativa</em></h2>
+            <p class="lead">Desde las coordenadas hasta la composición final, aprende a elegir qué mostrar y cómo guiar la lectura de tu mapa.</p>
+            <div class="pill-row">
+              <span class="chip">3 sesiones por Meet</span>
+              <span class="chip">Sin experiencia previa</span>
+              <span class="chip">Cupo limitado</span>
+            </div>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#courseForm">Solicita tu lugar</a>
+              <a class="btn btn-outline" href="#agentes-ia-tesis">Ver curso de IA</a>
+            </div>
+          </div>
+          <aside class="practical" aria-label="Datos prácticos del taller de cartografía creativa">
+            <h3>Datos prácticos</h3>
+            <dl>
+              <div><dt>Duración</dt><dd>3 sesiones</dd></div>
+              <div><dt>Modalidad</dt><dd>Sesiones por Meet</dd></div>
+              <div><dt>Fechas</dt><dd class="pending">Por confirmar</dd></div>
+              <div><dt>Horarios</dt><dd class="pending">Por confirmar</dd></div>
+              <div><dt>Costo</dt><dd class="pending">Por confirmar</dd></div>
+              <div><dt>Experiencia</dt><dd>Sin experiencia previa</dd></div>
+              <div><dt>Cupo</dt><dd>Cupo limitado</dd></div>
+            </dl>
+          </aside>
+        </div>
+
+        <div class="syllabus-head">
+          <h3>Las tres sesiones</h3>
+          <p>Del primer sistema de coordenadas a la presentación de tus mapas.</p>
+        </div>
+        <div class="syllabus-grid">
+          <article class="syllabus-card">
+            <p class="syllabus-num"><span>Sesión 01</span><strong>Fundamentos</strong></p>
+            <h3>Fundamentos de cartografía</h3>
+            <ul>
+              <li>El conocimiento no ocupa lugar</li>
+              <li>Protocolos de la verdad</li>
+              <li>Fundamentos de una buena cartografía</li>
+            </ul>
+          </article>
+          <article class="syllabus-card">
+            <p class="syllabus-num"><span>Sesión 02</span><strong>Componentes</strong></p>
+            <h3>Tipos y componentes de mapas</h3>
+            <ul>
+              <li>Sistemas de coordenadas e información espacial</li>
+              <li>(Re)Introducción a los Sistemas de Información Geográfica</li>
+              <li>Geometrías y formatos espaciales</li>
+              <li>Mapas temáticos y de referencia</li>
+              <li>Tablas y bases de datos</li>
+              <li>Simbología y lenguaje gráfico</li>
+            </ul>
+          </article>
+          <article class="syllabus-card">
+            <p class="syllabus-num"><span>Sesión 03</span><strong>Composición</strong></p>
+            <h3>Narrativa y composición</h3>
+            <ul>
+              <li>Construcción de narrativas con datos</li>
+              <li>Escala, grid y composición</li>
+              <li>Presentación de mapas finales</li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="eyebrow flow-label">Flujo de inscripción</p>
+        <div class="flow-panel" aria-label="Flujo de inscripción al taller">
+          <div class="flow-step"><span>01</span>Solicita tu lugar</div>
+          <div class="flow-step"><span>02</span>Revisamos horarios</div>
+          <div class="flow-step"><span>03</span>Confirmas tu lugar</div>
+          <div class="flow-step"><span>04</span>Recibes materiales</div>
+        </div>
+
+        <div class="form-card" id="aplicar">
+          <div class="form-card-head">
+            <h3>Solicita tu lugar</h3>
+            <p>Cuéntanos sobre ti. Los campos con * son obligatorios.</p>
+          </div>
+          <form id="courseForm" method="post">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="courseName">Nombre *</label>
+                <input id="courseName" name="nombre" autocomplete="name" required />
+              </div>
+              <div class="form-group">
+                <label for="courseEmail">Correo electrónico *</label>
+                <input id="courseEmail" name="email" type="email" autocomplete="email" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="courseInstagram">Instagram</label>
+                <input id="courseInstagram" name="instagram" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="courseWhatsapp">WhatsApp *</label>
+                <input id="courseWhatsapp" name="whatsapp" type="tel" autocomplete="tel" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="courseExperience">Experiencia con QGIS *</label>
+                <select id="courseExperience" name="experiencia_qgis" required>
+                  <option value="">Selecciona una opción</option>
+                  <option>Nunca</option>
+                  <option>Lo abrí una vez</option>
+                  <option>Nivel básico</option>
+                  <option>Nivel intermedio</option>
+                  <option>Nivel avanzado</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="courseSchedule">Horario preferido *</label>
+                <select id="courseSchedule" name="horario_preferido" required>
+                  <option value="">Selecciona una opción</option>
+                  <option>Entre semana - Matutino</option>
+                  <option>Entre semana - Vespertino</option>
+                  <option>Sábado</option>
+                  <option>Domingo</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="courseDiscover">¿Qué te gustaría descubrir?</label>
+              <textarea id="courseDiscover" name="que_descubrir"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="courseWord">Primera palabra que asocias con los mapas</label>
+              <input id="courseWord" name="primera_palabra" />
+            </div>
+            <div class="form-group">
+              <label for="courseBelief">¿Qué creencia te gustaría poner a prueba?</label>
+              <textarea id="courseBelief" name="creencia_a_probar"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+            </div>
+            <p id="courseFormStatus" class="form-status" role="status" aria-live="polite"></p>
+            <p class="form-note">Usaremos tus datos para responder a tu solicitud. Consulta nuestra <a href="privacidad.html">política de privacidad</a>.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Curso de agentes de IA: 3 sesiones + datos prácticos + formulario -->
+    <section id="agentes-ia-tesis" class="page-section course-block" aria-labelledby="aiCourseTitle">
+      <div class="wrap">
+        <div class="course-intro-grid">
+          <div>
+            <p class="eyebrow">02 / Agentes de IA</p>
+            <h2 id="aiCourseTitle" class="display display--md">Agentes de IA <em>para hacer mi tesis</em> y todo lo que no quiero hacer</h2>
+            <p class="lead">Aprende a organizar tareas de investigación y a crear agentes de IA que te ayuden a avanzar. Tú decides qué delegar, revisas los resultados y conservas la autoría de tu trabajo.</p>
+            <div class="pill-row">
+              <span class="chip">3 sesiones</span>
+              <span class="chip">$1,500 MXN por el curso completo</span>
+              <span class="chip">Becas con solicitud</span>
+            </div>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#aiCourseForm">Regístrate al curso</a>
+              <a class="btn btn-outline" href="#taller-cartografia-creativa">Ver taller de cartografía</a>
+            </div>
+          </div>
+          <aside class="practical" aria-label="Datos prácticos del curso de agentes de IA">
+            <h3>Datos prácticos</h3>
+            <dl>
+              <div><dt>Duración</dt><dd>3 sesiones</dd></div>
+              <div><dt>Modalidad</dt><dd class="pending">Por confirmar</dd></div>
+              <div><dt>Fechas</dt><dd class="pending">Por confirmar</dd></div>
+              <div><dt>Horarios</dt><dd class="pending">Por confirmar</dd></div>
+              <div><dt>Costo</dt><dd>$1,500 MXN por el curso completo</dd></div>
+              <div><dt>Becas</dt><dd>Sí, con solicitud. Los aportes mayores a $500 MXN se aprueban automáticamente. Los de $500 MXN o menos se revisan contigo.</dd></div>
+            </dl>
+          </aside>
+        </div>
+
+        <div class="ai-course-intro body-copy panel" style="margin-top:1.5rem;max-width:820px">
+          <p>¿Te interesa participar? Déjanos tus datos y te contactaremos con los detalles de las sesiones y el pago.</p>
+          <p>Si el costo es una barrera, puedes solicitar una beca y proponernos un acuerdo que funcione para ambas partes.</p>
+        </div>
+
+        <div class="form-card" id="registro-ia">
+          <div class="form-card-head">
+            <h3>Regístrate al curso</h3>
+            <p>Los campos con * son obligatorios. Enviar el formulario no reserva ni cobra tu lugar.</p>
+          </div>
+          <form id="aiCourseForm" method="post" aria-labelledby="aiFormTitle">
+            <h3 id="aiFormTitle" class="sr-only">Formulario de registro al curso de agentes de IA</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="aiName">Nombre *</label>
+                <input id="aiName" name="nombre" autocomplete="name" required maxlength="120" />
+              </div>
+              <div class="form-group">
+                <label for="aiAge">Edad *</label>
+                <input id="aiAge" name="edad" type="number" inputmode="numeric" min="1" max="120" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="aiResidence">Residencia (ciudad y país) *</label>
+                <input id="aiResidence" name="residencia" autocomplete="address-level2" required maxlength="160" />
+              </div>
+              <div class="form-group">
+                <label for="aiWhatsapp">WhatsApp *</label>
+                <input id="aiWhatsapp" name="whatsapp" type="tel" autocomplete="tel" required maxlength="30" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="aiInstagram">Instagram (opcional)</label>
+                <input id="aiInstagram" name="instagram" autocomplete="off" maxlength="120" />
+              </div>
+              <div class="form-group">
+                <label for="aiEmail">Correo electrónico *</label>
+                <input id="aiEmail" name="email" type="email" autocomplete="email" required maxlength="254" />
+              </div>
+            </div>
+            <fieldset class="scholarship-box">
+              <legend>Elige una opción *</legend>
+              <label class="scholarship-toggle" for="aiFullPrice">
+                <input id="aiFullPrice" name="modalidad_costo" type="radio" value="precio_completo" required />
+                Estoy de acuerdo con el costo de $1,500 MXN por 3 sesiones
+              </label>
+              <label class="scholarship-toggle" for="aiScholarship">
+                <input id="aiScholarship" name="modalidad_costo" type="radio" value="beca" required />
+                Quiero solicitar una beca
+              </label>
+              <div id="aiScholarshipFields" hidden>
+                <p>Cuéntanos qué podrías aportar. Puede ser difusión, documentación, apoyo en una actividad u otra idea. Si propones pagar más de $500 MXN, la beca se aprueba automáticamente; los montos de $500 o menos se revisan contigo.</p>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="aiContribution">¿Cuánto podrías pagar por las 3 sesiones? (MXN) *</label>
+                    <input id="aiContribution" name="aporte_mxn" type="number" inputmode="numeric" min="1" max="1499" step="1" placeholder="450" disabled />
+                  </div>
+                  <div class="form-group">
+                    <label for="aiExchange">¿Qué propones aportar para que sea un ganar-ganar? *</label>
+                    <textarea id="aiExchange" name="propuesta_intercambio" maxlength="1500" placeholder="Describe algo concreto que puedas hacer y cuánto tiempo podrías dedicarle." disabled></textarea>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+            <p class="form-note" style="margin:0 0 1.25rem">Usaremos tus datos para responder a tu registro y, si la solicitas, revisar tu propuesta de beca. Consulta nuestra <a href="privacidad.html">política de privacidad</a>.</p>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Enviar registro</button>
+            </div>
+            <p id="aiCourseFormStatus" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Contacto para dudas -->
+    <section class="page-section page-section--tight" aria-labelledby="coursesContactTitle">
+      <div class="wrap">
+        <div class="contact-band">
+          <div>
+            <h2 id="coursesContactTitle">¿Tienes dudas sobre los cursos?</h2>
+            <p>Te ayudamos a elegir un curso o a preparar una capacitación para tu equipo.</p>
+          </div>
+          <a class="btn btn-primary" href="/nosotros.html?motivo=curso#contacto">Consultar sobre cursos ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-site-footer></footer>
+
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/course-form.js"></script>
+  <script src="assets/js/ai-course-form.js?v=3"></script>
+</body>
+</html>

@@ -15,3 +15,10 @@ supabase/.env.secrets
 supabase/.temp/
 out/
 fixtures/private/
+.taste-skill/
+.playwright-cli/
+output/playwright/
+landing/node_modules/
+landing/dist/
+landing/.vite/
+/node_modules/

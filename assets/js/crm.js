@@ -87,6 +87,7 @@
   }
 
   function showDashboard(visible) {
+    if (!visible) resetWebRequests();
     $('loginView').hidden = visible;
     $('dashboardView').hidden = !visible;
     $('logoutButton').hidden = !visible;
@@ -487,6 +488,70 @@
     }
   }
 
+  // Bandeja de solo lectura, sin crear leads del curso ni despachar sus avisos.
+  const serviceNames = {
+    territorio: 'Territorio, GIS y drones', ambiente: 'Monitoreo ambiental', datos: 'Datos, IA y automatización',
+    curso: 'Cursos y capacitación', dj: 'DJ y eventos', otro: 'Otra consulta',
+  };
+  let webPage = 0, webVersion = 0;
+  function resetWebRequests() {
+    webVersion += 1;
+    webPage = 0;
+    $('webRequests').replaceChildren();
+    $('webTotal').textContent = '—';
+    $('webStatus').textContent = '';
+    $('webPager').hidden = true;
+  }
+
+  async function loadWebRequests(page = 0) {
+    const version = ++webVersion;
+    const list = $('webRequests');
+    list.replaceChildren();
+    $('webPager').hidden = true;
+    $('webStatus').textContent = 'Cargando consultas…';
+    try {
+      const data = await rpc('crm_consultas_web', { p_pagina: page });
+      if (version !== webVersion || !state.session) return;
+      const rows = data.consultas;
+      if (!Array.isArray(rows)) throw new Error();
+      webPage = page;
+      $('webTotal').textContent = number(data.total);
+      $('webStatus').textContent = rows.length
+        ? 'Abre cada consulta para leer el mensaje y responder por correo. No se envían respuestas automáticas.'
+        : 'Aún no se han registrado solicitudes de la web.';
+      for (const row of rows) {
+        const wrapper = document.createElement('details');
+        const summary = document.createElement('summary');
+        const service = serviceNames[row.servicio] || 'Consulta';
+        summary.textContent = service + ' · ' + row.nombre + ' · ' + formatDateTime(row.creado_en);
+        const delivery = document.createElement('p');
+        delivery.className = 'panel-note';
+        delivery.textContent = row.correo_aceptado_en
+          ? 'Resend aceptó el aviso el ' + formatDateTime(row.correo_aceptado_en) + '.'
+          : 'Guardada en el CRM. Sin confirmación de aviso por correo.';
+        const text = document.createElement('p');
+        text.className = 'web-message';
+        text.textContent = row.mensaje;
+        const link = document.createElement('a');
+        link.textContent = 'Responder a ' + row.email;
+        link.href = 'mailto:' + encodeURIComponent(row.email).replace('%40', '@') +
+          '?subject=' + encodeURIComponent('Cartografunk · ' + service);
+        wrapper.append(summary, delivery, text, link);
+        list.appendChild(wrapper);
+      }
+      $('webPager').hidden = data.total <= 20;
+      $('webPrev').disabled = page === 0;
+      $('webNext').disabled = (page + 1) * 20 >= data.total;
+      $('webPage').textContent = 'Página ' + (page + 1) + ' de ' + Math.ceil(data.total / 20);
+    } catch {
+      if (version !== webVersion) return;
+      $('webTotal').textContent = '—';
+      $('webStatus').textContent = 'No se pudo consultar la bandeja web. Vuelve a actualizar los datos.';
+    }
+  }
+  $('webPrev').addEventListener('click', () => loadWebRequests(Math.max(webPage - 1, 0)));
+  $('webNext').addEventListener('click', () => loadWebRequests(webPage + 1));
+
   async function loadEmailAlerts() {
     const data = await rpc('crm_avisos_estado', {});
     const pending = Number(data.pendientes) || 0;
@@ -500,7 +565,7 @@
   async function refreshAll() {
     message('dashboardStatus', 'Cargando datos…');
     try {
-      await Promise.all([loadSummary(), loadRows(), loadPriorityCount(), loadPendingPayments(), loadEmailAlerts()]);
+      await Promise.all([loadSummary(), loadRows(), loadPriorityCount(), loadPendingPayments(), loadEmailAlerts(), loadWebRequests(webPage)]);
       renderOperationalFunnel();
       message('dashboardStatus', 'Datos actualizados.', 'success');
     } catch (error) {

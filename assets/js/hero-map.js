@@ -33,7 +33,8 @@
   /* ─── Bootstrap ────────────────────────────────────────────────────── */
   function init() {
     const container = document.getElementById("hero-map");
-    if (!container) return;
+    if (!container || container.dataset.mapReady === "true") return;
+    container.dataset.mapReady = "true";
 
     const W = container.clientWidth  || window.innerWidth;
     const H = container.clientHeight || Math.round(W * 0.52);
@@ -192,6 +193,7 @@
   }
 
   /* ─── Entry point ──────────────────────────────────────────────────── */
+  window.CartografunkHeroMap = { init };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {

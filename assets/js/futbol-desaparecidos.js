@@ -12,9 +12,9 @@
   "use strict";
   const greenTheme = document.body.classList.contains('projects-page-theme');
   const editorialTheme = document.body.classList.contains('actualidad-theme');
-  const chartAccent = editorialTheme ? '#d5ae46' : greenTheme ? '#4fce96' : '#b44fff';
-  const chartSecondary = editorialTheme ? 'rgba(239,209,126,0.45)' : greenTheme ? 'rgba(138,230,185,0.45)' : 'rgba(208,112,255,0.45)';
-  const chartGrid = editorialTheme ? 'rgba(213,174,70,0.12)' : greenTheme ? 'rgba(79,206,150,0.12)' : 'rgba(160,80,255,0.12)';
+  const chartAccent = editorialTheme ? '#64436f' : greenTheme ? '#4fce96' : '#b44fff';
+  const chartSecondary = editorialTheme ? '#9e6f43' : greenTheme ? 'rgba(138,230,185,0.45)' : 'rgba(208,112,255,0.45)';
+  const chartGrid = editorialTheme ? 'rgba(37,38,49,0.15)' : greenTheme ? 'rgba(79,206,150,0.12)' : 'rgba(160,80,255,0.12)';
 
   /* ── Datos ── */
   const RAW = [
@@ -93,7 +93,7 @@
     const canvas = document.getElementById("fd-chart");
     if (!canvas) return;
 
-    const tickColor = "#f2eeff";
+    const tickColor = editorialTheme ? "#44434c" : "#f2eeff";
     const gridColor = chartGrid;
 
     if (chart) chart.destroy();
@@ -123,11 +123,11 @@
             label: "Goles selección",
             data: data.map(d => d.goles),
             type: "line",
-            borderColor: "#EF9F27",
+            borderColor: editorialTheme ? "#865226" : "#EF9F27",
             backgroundColor: "rgba(239,159,39,0.12)",
             borderDash: [5, 3],
             borderWidth: 2,
-            pointBackgroundColor: "#EF9F27",
+            pointBackgroundColor: editorialTheme ? "#865226" : "#EF9F27",
             pointRadius: 3,
             yAxisID: "y2",
             tension: 0.3,
@@ -157,7 +157,7 @@
           x: {
             ticks: {
               color: tickColor,
-              font: { family: "DM Mono, monospace", size: 11 },
+              font: { family: "Source Sans 3, sans-serif", size: 11 },
               autoSkip: false,
               maxRotation: 45,
             },
@@ -181,7 +181,7 @@
           y2: {
             position: "right",
             ticks: {
-              color: "#EF9F27",
+              color: editorialTheme ? "#865226" : "#EF9F27",
               font: { size: 11 },
             },
             grid: { drawOnChartArea: false },
@@ -189,7 +189,7 @@
               display: true,
               text: "Goles",
               font: { size: 11 },
-              color: "#BA7517",
+              color: editorialTheme ? "#805226" : "#BA7517",
             },
             min: 0,
             max: 80,
@@ -247,8 +247,8 @@
         scales: {
           x: {
             ticks: {
-              color: "#f2eeff",
-              font: { family: "DM Mono, monospace", size: 11 },
+              color: editorialTheme ? "#44434c" : "#f2eeff",
+              font: { family: "Source Sans 3, sans-serif", size: 11 },
               autoSkip: false,
               maxRotation: 45,
             },
@@ -257,7 +257,7 @@
           y: {
             beginAtZero: true,
             ticks: {
-              color: "#f2eeff",
+              color: editorialTheme ? "#44434c" : "#f2eeff",
               font: { size: 11 },
               callback: formatAxisValue,
             },
@@ -266,7 +266,7 @@
               display: true,
               text: "Pesos mexicanos",
               font: { size: 11 },
-              color: "#f2eeff",
+              color: editorialTheme ? "#44434c" : "#f2eeff",
             },
           },
         },

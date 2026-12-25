@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
-  <title>Inscripciones · Cartografunk</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self' https://ctgphprhfzujdtdipcnr.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+  <title>Consultas e inscripciones · Cartografunk</title>
   <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
   <link rel="stylesheet" href="/assets/css/crm.css?v=10">
+  <link rel="stylesheet" href="/assets/css/suite_v1a.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">CARTOGRAFUNK</a>
-    <span class="topbar-label">Panel privado · Cursos</span>
+    <a class="brand" href="/">Cartografunk</a>
+    <span class="topbar-label">Panel privado</span>
     <button id="logoutButton" class="text-button" type="button" hidden>Cerrar sesión</button>
   </header>
 
   <main>
     <section id="loginView" class="login-card" aria-labelledby="loginTitle">
       <p class="eyebrow">Acceso privado</p>
-      <h1 id="loginTitle">Seguimiento de cursos</h1>
-      <p>Entra con la cuenta autorizada de Cartografunk. Los datos de las personas inscritas solo se cargan después de iniciar sesión.</p>
+      <h1 id="loginTitle">Consultas y cursos</h1>
+      <p>Entra con la cuenta autorizada de Cartografunk. Las consultas e inscripciones solo están disponibles para administradores.</p>
       <form id="loginForm">
         <label for="loginEmail">Correo</label>
         <input id="loginEmail" type="email" autocomplete="username" value="cartografunk@gmail.com" required>
@@ -34,7 +35,7 @@
     <section id="dashboardView" hidden aria-labelledby="dashboardTitle">
       <div class="page-heading">
         <div>
-          <p class="eyebrow">Operación de cursos</p>
+          <p class="eyebrow">Consultas y cursos</p>
           <h1 id="dashboardTitle">Embudo y seguimiento</h1>
           <p>Revisa qué personas necesitan respuesta y registra cada siguiente paso.</p>
         </div>
@@ -42,6 +43,20 @@
       </div>
 
       <div class="scope-note" role="note">Las cifras describen el estado actual de las inscripciones. El historial de actividades empieza desde la puesta en marcha de este panel; no reconstruye contactos anteriores.</div>
+
+      <section class="panel web-inbox" aria-labelledby="webTitle">
+        <div class="panel-heading">
+          <h2 id="webTitle">Consultas de la web</h2>
+          <strong id="webTotal">—</strong>
+        </div>
+        <p class="panel-note" id="webStatus" role="status">Las solicitudes de cotización se guardan aparte de los registros de cursos.</p>
+        <div id="webRequests"></div>
+        <div class="pagination" id="webPager" hidden>
+          <button id="webPrev" class="text-button" type="button">Anteriores</button>
+          <span id="webPage"></span>
+          <button id="webNext" class="text-button" type="button">Siguientes</button>
+        </div>
+      </section>
 
       <section class="panel email-alerts" aria-labelledby="emailAlertsTitle">
         <div class="panel-heading"><h2 id="emailAlertsTitle">Avisos por correo</h2><strong id="emailAlertCount">—</strong></div>
@@ -206,7 +221,7 @@
   </dialog>
 
   <script src="/assets/js/supabase-config.js"></script>
-  <script src="/assets/js/crm.js?v=14"></script>
+  <script src="/assets/js/crm.js?v=15"></script>
   <script src="/assets/js/crm-schedule.js?v=7"></script>
   <script src="/assets/js/crm-payments.js?v=15"></script>
   <script src="/assets/js/crm-preparacion.js?v=1"></script>

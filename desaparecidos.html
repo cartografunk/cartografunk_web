@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
-<title>Fútbol y personas desaparecidas · Actualidad · Cartografunk</title>
-<meta name="description" content="Inteligencia espacial, levantamientos con dron, machine learning aplicado al territorio <br> La consultoría más cool de México.">
+<title>Fútbol y personas desaparecidas en México · Cartografunk</title>
+<meta name="description" content="Explora dos series históricas de México entre 2000 y 2017, con contexto metodológico y fuentes.">
 
 <!-- SEO -->
 <meta name="keywords" content="GIS México, cartografía creativa, drones topografía, monitoreo cultivos, consultoría ambiental, machine learning geoespacial, SIG, teledetección, Querétaro">
@@ -16,19 +16,15 @@
 <!-- Open Graph -->
 <meta property="og:type"        content="website">
 <meta property="og:url"         content="https://cartografunk.com/desaparecidos">
-<meta property="og:title"       content="Cartografunk · Inteligencia Espacial">
-<meta property="og:description" content="Neo-cartografía, GIS, drones y machine learning en México.">
-<meta property="og:image"       content="https://cartografunk.com/assets/img/og-cover.jpg">
-<meta property="og:image:width"  content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:title"       content="Fútbol y personas desaparecidas en México · Cartografunk">
+<meta property="og:description" content="Una lectura histórica de dos series de datos en México, con fuentes y contexto.">
 <meta property="og:locale"      content="es_MX">
 <meta property="og:site_name"   content="Cartografunk">
 
 <!-- Twitter Card -->
 <meta name="twitter:card"        content="summary_large_image">
-<meta name="twitter:title"       content="Cartografunk · Inteligencia Espacial">
-<meta name="twitter:description" content="Neo-cartografía, GIS, drones y machine learning en México.">
-<meta name="twitter:image"       content="https://cartografunk.com/assets/img/og-cover.jpg">
+<meta name="twitter:title"       content="Fútbol y personas desaparecidas en México · Cartografunk">
+<meta name="twitter:description" content="Una lectura histórica de dos series de datos en México, con fuentes y contexto.">
 
 <!-- Google Search Console -->
 
@@ -43,39 +39,21 @@
   };
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=pages-repair-2">
-
 <!-- D3 primero, luego el módulo -->
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script src="assets/js/hero-map.js"></script>
-<link rel="stylesheet" href="assets/css/actualidad.css">
-</head>
-<body class="actualidad-theme">
 
-<nav aria-label="Navegación principal">
-  <a href="index.html" class="nav-logo">CARTOGRAFUNK</a>
-  <ul class="nav-links">
-    <li><a href="servicios.html">Servicios</a></li>
-    <li><a href="cursos.html">Cursos</a></li>
-    <li><a href="daft-metro.html">Daft Metro</a></li>
-    <li><a href="proyectos.html">Proyectos</a></li>
-    <li><a href="nosotros.html">Nosotros</a></li>
-    <li><a href="nosotros.html#contacto">Contacto</a></li>
-    <li><a href="marcas.html">Media kit</a></li>
-    <li><a href="actualidad.html" aria-current="page">Actualidad</a></li>
-  </ul>
-</nav>
+
+<link rel="stylesheet" href="/assets/css/publicaciones_v1a.css">
+</head>
+<body class="cf-site desaparecidos-page actualidad-theme">
+  <header data-site-header></header>
+  <main id="contenido">
 <div class="editorial-breadcrumb"><a href="actualidad.html">← Actualidad</a><p>Archivo · Datos de 2000 a 2017</p></div>
 
 <section id="futbol-desaparecidos" aria-labelledby="fd-heading">
   <div>
-    <p class="s-tag section-kicker">Cartografía social · Memoria · México</p>
-    <h2 id="fd-heading" class="s-title section-title">
-      FÚTBOL Y PERSONAS <em>DESAPARECIDAS</em> EN MÉXICO
-    </h2>
-    <p class="text-lead">
+    <p class="eyebrow">Cartografía social · Memoria · México</p>
+    <h1 id="fd-heading">Fútbol y personas <em>desaparecidas</em> en México</h1>
+    <p class="lead">
       Dos realidades que coexisten en el territorio nacional. Mientras la selección
       jugaba ante millones, miles de personas desaparecían. Este visualizador no
       establece causalidad: contrasta presencias y ausencias en el tiempo, entre 2000 y 2017.
@@ -106,7 +84,7 @@
         Casos registrados totales
       </span>
       <span class="fd-legend-item" role="listitem">
-        <span class="fd-swatch" style="background:rgba(239,209,126,0.45);" aria-hidden="true"></span>
+        <span class="fd-swatch" style="background:#9e6f43;" aria-hidden="true"></span>
         Personas desaparecidas
       </span>
       <span class="fd-legend-item" role="listitem">
@@ -192,12 +170,8 @@
   </div>
 </section>
 
-<footer>
-  <span class="footer-logo">CARTOGRAFUNK</span>
-  <span class="footer-copy">© 2022 · MX · MAPAS PA' QUE SE LO GOCEN</span>
-  <a class="footer-copy" href="privacidad.html">Privacidad</a>
-  <span class="footer-copy" style="opacity:0.4">20.5888°N 100.3899°W</span>
-</footer>
+</main>
+  <footer data-site-footer></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
 <script src="assets/js/futbol-desaparecidos.js" defer></script>

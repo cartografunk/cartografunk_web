@@ -1,2 +1,6 @@
 [functions.comprobante-curso]
 verify_jwt = false
+
+# El formulario es público. La función valida la clave publicable y el origen.
+[functions.contacto-web]
+verify_jwt = false

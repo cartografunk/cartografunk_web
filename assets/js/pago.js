@@ -21,6 +21,7 @@
 
   async function load() {
     if (!/^[0-9a-f-]{36}$/i.test(token)) {
+      $('paymentIntro').hidden = true;
       status('Este enlace no está disponible. Solicita uno nuevo a Cartografunk.', 'error');
       return;
     }
@@ -41,7 +42,7 @@
       $('paymentForm').hidden = data.saldo_mxn === 0 || data.comprobantes_totales >= 10;
       $('paymentInfo').hidden = false;
       status('Puedes enviar tu comprobante de forma segura.', 'success');
-    } catch (error) { status(error.message, 'error'); }
+    } catch (error) { $('paymentIntro').hidden = true; status(error.message, 'error'); }
   }
 
   $('paymentForm').addEventListener('submit', async event => {

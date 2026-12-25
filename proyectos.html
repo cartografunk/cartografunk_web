@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/webp" href="/assets/img/favicon.webp">
 <title>Proyectos · Cartografunk</title>
-
 
 <meta name="keywords" content="GIS México, cartografía creativa, drones topografía, monitoreo cultivos, consultoría ambiental, machine learning geoespacial, SIG, teledetección, Querétaro">
 <meta name="author" content="Cartografunk">
@@ -16,16 +15,12 @@
 <meta property="og:url" content="https://cartografunk.com/proyectos.html">
 <meta property="og:title" content="Proyectos · Cartografunk">
 
-<meta property="og:image" content="https://cartografunk.com/assets/img/og-cover.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_MX">
 <meta property="og:site_name" content="Cartografunk">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Servicios · Cartografunk">
-<meta name="twitter:description" content="Levantamiento con dron, monitoreo agrícola, ordenamiento territorial, consultoría ambiental y data science geoespacial.">
-<meta name="twitter:image" content="https://cartografunk.com/assets/img/og-cover.jpg">
+<meta name="twitter:title" content="Proyectos · Cartografunk">
+<meta name="description" content="Explora el monitoreo de lirio acuático, estudios ambientales, investigación territorial y atlas municipales de riesgos.">
 
 <script defer data-domain="cartografunk.com" src="https://plausible.io/js/script.js"></script>
 <script>
@@ -34,38 +29,113 @@ window.plausible = window.plausible || function() {
 };
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=pages-repair-2">
-<link rel="stylesheet" href="assets/css/projects-theme.css">
+<link rel="stylesheet" href="/assets/css/casos_v1a.css">
 </head>
-<body class="projects-page-theme">
-<nav aria-label="Navegación principal">
-  <a href="index.html" class="nav-logo">CARTOGRAFUNK</a>
-  <ul class="nav-links">
-    <li><a href="servicios.html">Servicios</a></li>
-    <li><a href="cursos.html">Cursos</a></li>
-    <li><a href="daft-metro.html">Daft Metro</a></li>
-    <li><a href="proyectos.html" aria-current="page">Proyectos</a></li>
-    <li><a href="nosotros.html">Nosotros</a></li>
-    <li><a href="nosotros.html#contacto">Contacto</a></li>
-    <li><a href="marcas.html">Media kit</a></li>
-    <li><a href="actualidad.html">Actualidad</a></li>
-  </ul>
-</nav>
-<main>
+<body class="cf-site proyectos-page ">
+  <header data-site-header></header>
+<main id="contenido">
 <!-- PROYECTOS -->
 <section id="proyectos">
-  <p class="s-tag section-kicker">Portafolio</p>
-  <h1 class="s-title section-title">PROYECTOS</h1>
-  <div class="proyectos-grid">
+  <div class="wrap page-hero">
+    <p class="eyebrow">Portafolio</p>
+    <h1>Proyectos <em>en el territorio.</em></h1>
+    <p class="lead">Explora las fechas de un monitoreo satelital, consulta estudios ambientales y revisa mapas de riesgo por municipio.</p>
+    <nav class="section-index" aria-label="Proyectos por tema"><a href="#lirio-case">Lirio acuático ↓</a><a href="#ambiental-case">Consultoría ambiental ↓</a><a href="#aicom-case">Minería y territorio ↓</a><a href="#atlas-case">Atlas de riesgos ↓</a></nav>
+  </div>
+  <div class="proyectos-grid wrap">
+
+    <!-- LIRIO — HERO PROJECT spanning full width -->
+    <div class="proyecto-card proyecto-hero" id="lirio-case">
+      <div>
+        <p class="proy-type text-kicker">Percepción remota · ML · Drones · Mayo 2026</p>
+        <h2 class="proy-name hero-case">Lirio acuático en el bordo Benito Juárez</h2>
+        <p class="proy-desc text-body">Caso de estudio para estimar la cobertura de <em>Eichhornia crassipes</em> con Sentinel-2, reNDVI y validación independiente con DJI Mavic 3 Multispectral. El flujo combina Google Earth Engine, Python, clasificación por umbral automático y cartografía lista para decisión pública.</p>
+
+        <div class="case-metrics" aria-label="Métricas clave del proyecto de lirio acuático">
+          <div class="case-metric"><strong>10.71 ha</strong><span>Área de estudio</span></div>
+          <div class="case-metric"><strong>13.63%</strong><span>Sentinel-2 · 8 May</span></div>
+          <div class="case-metric"><strong>7.88%</strong><span>Mavic 3 MS · Validación</span></div>
+        </div>
+
+        <div class="case-flow content-grid">
+          <div class="case-step"><b>01 · AOI</b><span>Polígono Benito Juárez en GeoPackage.</span></div>
+          <div class="case-step"><b>02 · Índice</b><span>reNDVI con NIR y Red Edge.</span></div>
+          <div class="case-step"><b>03 · Modelo</b><span>Umbral KDE/Otsu para máscara binaria.</span></div>
+          <div class="case-step"><b>04 · Validación</b><span>Ortofoto Mavic 3 Multispectral.</span></div>
+        </div>
+
+        <div class="proy-result" style="margin-bottom:0.8rem">Resultado · cuantificación reproducible de cobertura, área libre y avance de remoción.</div>
+        <div class="proy-result" style="margin-bottom:1.5rem;border-color:var(--purple-dim)">Método · Sentinel-2 para serie temporal + dron multiespectral para validación fina.</div>
+        <div class="proy-stack chip-list">
+          <span class="chip">Python</span><span class="chip">Sentinel-2</span>
+          <span class="chip">reNDVI</span><span class="chip">Otsu / KDE</span>
+          <span class="chip">Mavic 3 MS</span><span class="chip">OpenDroneMap</span>
+          <span class="chip">QGIS</span><span class="chip">Google Earth Engine</span>
+        </div>
+        <a class="cf-link" href="/nosotros.html?motivo=ambiente#contacto">Cotizar un estudio similar ↗</a>
+      </div>
+      <div class="case-panel">
+        <p class="case-panel-title text-kicker">Explorador interactivo · Lirio acuático</p>
+
+        <div class="lirio-toolbar" aria-label="Fechas de análisis">
+          <button class="lirio-tab active" type="button" data-lirio-date="20260217">17 Feb</button>
+          <button class="lirio-tab" type="button" data-lirio-date="20260222">22 Feb</button>
+          <button class="lirio-tab" type="button" data-lirio-date="20260319">19 Mar</button>
+          <button class="lirio-tab" type="button" data-lirio-date="20260418">18 Abr</button>
+          <button class="lirio-tab" type="button" data-lirio-date="20260508">8 May</button>
+          <button class="lirio-tab" type="button" data-lirio-date="20260508m">Dron</button>
+        </div>
+
+        <div class="lirio-view-switch" aria-label="Tipo de visualización">
+          <button class="active" type="button" data-lirio-view="map">Mapa</button>
+          <button type="button" data-lirio-view="hist">Histograma</button>
+        </div>
+
+        <div class="lirio-media">
+          <img id="lirioImage" src="assets/img/lirio/map-rendvi-20260217.png" alt="Mapa reNDVI del 17 de febrero de 2026">
+        </div>
+        <div class="lirio-caption text-caption">
+          <span id="lirioCaption" aria-live="polite">Sentinel-2 · 17 Feb 2026 · reNDVI 2 m</span>
+          <span id="lirioMetric">Cobertura estimada: 97.5%</span>
+        </div>
+
+        <p class="case-panel-title text-kicker" style="margin-top:1.4rem">Cobertura de lirio · serie temporal</p>
+        <div class="coverage-bars">
+          <button type="button" class="coverage-row clickable active" data-lirio-date="20260217">
+            <span class="coverage-date">17 Feb</span>
+            <span class="coverage-track"><span class="coverage-fill" style="width:97.5%;background:rgba(34,180,100,0.65)"></span></span>
+            <span class="coverage-value">97.5%</span></button>
+          <button type="button" class="coverage-row clickable" data-lirio-date="20260222">
+            <span class="coverage-date">22 Feb</span>
+            <span class="coverage-track"><span class="coverage-fill" style="width:82.8%;background:rgba(180,160,40,0.65)"></span></span>
+            <span class="coverage-value">82.8%</span></button>
+          <button type="button" class="coverage-row clickable" data-lirio-date="20260319">
+            <span class="coverage-date">19 Mar</span>
+            <span class="coverage-track"><span class="coverage-fill" style="width:55.1%;background:rgba(200,130,30,0.65)"></span></span>
+            <span class="coverage-value">55.1%</span></button>
+          <button type="button" class="coverage-row clickable" data-lirio-date="20260418">
+            <span class="coverage-date">18 Abr</span>
+            <span class="coverage-track"><span class="coverage-fill" style="width:41.7%;background:rgba(200,90,30,0.65)"></span></span>
+            <span class="coverage-value">41.7%</span></button>
+          <button type="button" class="coverage-row clickable" data-lirio-date="20260508">
+            <span class="coverage-date">8 May</span>
+            <span class="coverage-track"><span class="coverage-fill" style="width:13.63%;background:var(--purple)"></span></span>
+            <span class="coverage-value">13.63%</span></button>
+          <button type="button" class="coverage-row clickable" data-lirio-date="20260508m">
+            <span class="coverage-date accent">Dron</span>
+            <span class="coverage-track" style="border-color:var(--purple)"><span class="coverage-fill" style="width:7.88%;background:var(--purple)"></span></span>
+            <span class="coverage-value" style="font-weight:700">7.88%</span></button>
+        </div>
+        <p class="case-note text-caption">Área total: 10.71 ha · Fuente: Sentinel-2 MSI L2A + DJI Mavic 3 Multispectral · reNDVI = (NIR - Red Edge) / (NIR + Red Edge)</p>
+      </div>
+    </div>
 
     <!-- CONSULTORÍA AMBIENTAL -->
     <div class="proyecto-card proyecto-hero" id="ambiental-case">
       <div>
         <p class="proy-type text-kicker">Consultoría ambiental · Cumplimiento · Gestión regulatoria</p>
-        <h3 class="proy-name hero-case">CONSULTORÍA<br><em>AMBIENTAL</em></h3>
-        <p class="proy-desc text-body">Acompañamos proyectos, predios y operaciones con diagnóstico técnico, estudios ambientales, seguimiento de autorizaciones y respuesta ante procedimientos administrativos</p>
+        <h2 class="proy-name hero-case">Consultoría ambiental</h2>
+        <p class="proy-desc text-body">Acompañamos proyectos, predios y operaciones con diagnóstico técnico, estudios ambientales, seguimiento de autorizaciones y respuesta ante procedimientos administrativos.</p>
 
         <div class="case-metrics" aria-label="Áreas clave de consultoría ambiental">
           <div class="case-metric"><strong>MIA</strong><span>Impacto ambiental</span></div>
@@ -73,7 +143,7 @@ window.plausible = window.plausible || function() {
           <div class="case-metric"><strong>PROFEPA</strong><span>Seguimiento administrativo</span></div>
         </div>
 
-        <div class="proy-result" style="margin-bottom:1.5rem">→ Servicio orientado a reducir incertidumbre regulatoria y sostener evidencia técnica clara</div>
+        <div class="proy-result" style="margin-bottom:1.5rem">Servicio orientado a reducir incertidumbre regulatoria y sostener evidencia técnica clara</div>
 
         <div class="proy-stack chip-list">
           <span class="chip">MIA</span>
@@ -85,7 +155,7 @@ window.plausible = window.plausible || function() {
         </div>
 
         <div style="margin-top:2rem">
-          <a href="nosotros.html#contacto" class="btn btn-fill">Solicitar cotización</a>
+          <a href="/nosotros.html?motivo=ambiente#contacto" class="btn btn-fill">Solicitar cotización</a>
         </div>
       </div>
 
@@ -101,7 +171,7 @@ window.plausible = window.plausible || function() {
         </div>
 
         <div class="amb-panel active" data-amb-panel="mia">
-          <h4 class="amb-panel-title">Manifestaciones de Impacto Ambiental</h4>
+          <h3 class="amb-panel-title">Manifestaciones de Impacto Ambiental</h3>
           <ul class="amb-list">
             <li>Dictamen de impacto ambiental de obras o actividades</li>
             <li>Seguimiento y cumplimiento de autorizaciones</li>
@@ -114,7 +184,7 @@ window.plausible = window.plausible || function() {
         </div>
 
         <div class="amb-panel" data-amb-panel="informes">
-          <h4 class="amb-panel-title">Informes Preventivos</h4>
+          <h3 class="amb-panel-title">Informes Preventivos</h3>
           <ul class="amb-list">
             <li>Elaboración de informes preventivos</li>
             <li>Modificaciones a proyectos autorizados</li>
@@ -127,7 +197,7 @@ window.plausible = window.plausible || function() {
         </div>
 
         <div class="amb-panel" data-amb-panel="riesgo">
-          <h4 class="amb-panel-title">Riesgo Ambiental</h4>
+          <h3 class="amb-panel-title">Riesgo Ambiental</h3>
           <ul class="amb-list">
             <li>Estudio de riesgo ambiental</li>
             <li>Programa de prevención de accidentes</li>
@@ -139,7 +209,7 @@ window.plausible = window.plausible || function() {
         </div>
 
         <div class="amb-panel" data-amb-panel="cus">
-          <h4 class="amb-panel-title">Cambio de Uso de Suelo</h4>
+          <h3 class="amb-panel-title">Cambio de Uso de Suelo</h3>
           <ul class="amb-list">
             <li>Diagnóstico general de predio y dictámenes forestales</li>
             <li>Elaboración de estudios técnicos justificativos</li>
@@ -153,7 +223,7 @@ window.plausible = window.plausible || function() {
         </div>
 
         <div class="amb-panel" data-amb-panel="residuos">
-          <h4 class="amb-panel-title">Residuos y Manejo Integral de Contaminantes</h4>
+          <h3 class="amb-panel-title">Residuos y Manejo Integral de Contaminantes</h3>
           <ul class="amb-list">
             <li>Definición y clasificación de residuos</li>
             <li>Registro y/o modificación como generador de residuos</li>
@@ -178,110 +248,20 @@ window.plausible = window.plausible || function() {
       </div>
     </div>
 
-    <!-- LIRIO — HERO PROJECT spanning full width -->
-    <div class="proyecto-card proyecto-hero" id="lirio-case">
-      <div>
-        <p class="proy-type text-kicker">Percepción remota · ML · Drones · Mayo 2026</p>
-        <h3 class="proy-name hero-case">MONITOREO DE<br><em>LIRIO ACUÁTICO</em><br>BORDO BENITO JUÁREZ</h3>
-        <p class="proy-desc text-body">Caso de estudio para estimar la cobertura de <em>Eichhornia crassipes</em> con Sentinel-2, reNDVI y validación independiente con DJI Mavic 3 Multispectral. El flujo combina Google Earth Engine, Python, clasificación por umbral automático y cartografía lista para decisión pública</p>
-
-        <div class="case-metrics" aria-label="Métricas clave del proyecto de lirio acuático">
-          <div class="case-metric"><strong>10.71 ha</strong><span>Área total del AOI</span></div>
-          <div class="case-metric"><strong>13.63%</strong><span>Sentinel-2 · 8 May</span></div>
-          <div class="case-metric"><strong>7.88%</strong><span>Mavic 3 MS · Validación</span></div>
-        </div>
-
-        <div class="case-flow content-grid">
-          <div class="case-step"><b>01 · AOI</b><span>Polígono Benito Juárez en GeoPackage.</span></div>
-          <div class="case-step"><b>02 · Índice</b><span>reNDVI con NIR y Red Edge.</span></div>
-          <div class="case-step"><b>03 · Modelo</b><span>Umbral KDE/Otsu para máscara binaria.</span></div>
-          <div class="case-step"><b>04 · Validación</b><span>Ortofoto Mavic 3 Multispectral.</span></div>
-        </div>
-
-        <div class="proy-result" style="margin-bottom:0.8rem">→ Resultado: cuantificación reproducible de cobertura, área libre y avance de remoción.</div>
-        <div class="proy-result" style="margin-bottom:1.5rem;border-color:var(--purple-dim)">→ Doble lectura: Sentinel-2 para serie temporal + dron multiespectral para validación fina.</div>
-        <div class="proy-stack chip-list">
-          <span class="chip">Python</span><span class="chip">Sentinel-2</span>
-          <span class="chip">reNDVI</span><span class="chip">Otsu / KDE</span>
-          <span class="chip">Mavic 3 MS</span><span class="chip">OpenDroneMap</span>
-          <span class="chip">QGIS</span><span class="chip">Google Earth Engine</span>
-        </div>
-      </div>
-      <div class="case-panel">
-        <p class="case-panel-title text-kicker">Explorador interactivo · Lirio acuático</p>
-
-        <div class="lirio-toolbar" aria-label="Fechas de análisis">
-          <button class="lirio-tab active" type="button" data-lirio-date="20260217">17 Feb</button>
-          <button class="lirio-tab" type="button" data-lirio-date="20260222">22 Feb</button>
-          <button class="lirio-tab" type="button" data-lirio-date="20260319">19 Mar</button>
-          <button class="lirio-tab" type="button" data-lirio-date="20260418">18 Abr</button>
-          <button class="lirio-tab" type="button" data-lirio-date="20260508">8 May</button>
-          <button class="lirio-tab" type="button" data-lirio-date="20260508m">Dron</button>
-        </div>
-
-        <div class="lirio-view-switch" aria-label="Tipo de visualización">
-          <button class="active" type="button" data-lirio-view="map">Mapa</button>
-          <button type="button" data-lirio-view="hist">Histograma</button>
-        </div>
-
-        <div class="lirio-media">
-          <img id="lirioImage" src="assets/img/lirio/map-rendvi-20260217.png" alt="Mapa reNDVI del 17 de febrero de 2026">
-        </div>
-        <div class="lirio-caption text-caption">
-          <span id="lirioCaption">Sentinel-2 · 17 Feb 2026 · reNDVI 2 m</span>
-          <span id="lirioMetric">Cobertura estimada: 97.5%</span>
-        </div>
-
-        <p class="case-panel-title text-kicker" style="margin-top:1.4rem">Cobertura de lirio · serie temporal</p>
-        <div class="coverage-bars">
-          <div class="coverage-row clickable active" data-lirio-date="20260217">
-            <span class="coverage-date">17 Feb</span>
-            <div class="coverage-track"><div class="coverage-fill" style="width:97.5%;background:rgba(34,180,100,0.65)"></div></div>
-            <span class="coverage-value" style="color:#22b464">97.5%</span>
-          </div>
-          <div class="coverage-row clickable" data-lirio-date="20260222">
-            <span class="coverage-date">22 Feb</span>
-            <div class="coverage-track"><div class="coverage-fill" style="width:82.8%;background:rgba(180,160,40,0.65)"></div></div>
-            <span class="coverage-value" style="color:#b4a028">82.8%</span>
-          </div>
-          <div class="coverage-row clickable" data-lirio-date="20260319">
-            <span class="coverage-date">19 Mar</span>
-            <div class="coverage-track"><div class="coverage-fill" style="width:55.1%;background:rgba(200,130,30,0.65)"></div></div>
-            <span class="coverage-value" style="color:#c8821e">55.1%</span>
-          </div>
-          <div class="coverage-row clickable" data-lirio-date="20260418">
-            <span class="coverage-date">18 Abr</span>
-            <div class="coverage-track"><div class="coverage-fill" style="width:41.7%;background:rgba(200,90,30,0.65)"></div></div>
-            <span class="coverage-value" style="color:#c85a1e">41.7%</span>
-          </div>
-          <div class="coverage-row clickable" data-lirio-date="20260508">
-            <span class="coverage-date">8 May</span>
-            <div class="coverage-track"><div class="coverage-fill" style="width:13.63%;background:var(--purple)"></div></div>
-            <span class="coverage-value">13.63%</span>
-          </div>
-          <div class="coverage-row clickable" data-lirio-date="20260508m">
-            <span class="coverage-date accent">Dron</span>
-            <div class="coverage-track" style="border-color:var(--purple)"><div class="coverage-fill" style="width:7.88%;background:var(--purple)"></div></div>
-            <span class="coverage-value" style="font-weight:700">7.88%</span>
-          </div>
-        </div>
-        <p class="case-note text-caption">Área total: 10.71 ha · Fuente: Sentinel-2 MSI L2A + DJI Mavic 3 Multispectral · reNDVI = (NIR - Red Edge) / (NIR + Red Edge)</p>
-      </div>
-    </div>
-
     <div class="proyecto-card project-visual aicom-card" id="aicom-case">
       <div>
         <p class="proy-type text-kicker">Investigación territorial · Minería · Riesgo</p>
-        <h3 class="proy-name">MINERÍA,<br><em>MERCURIO</em> Y CRIMEN ORGANIZADO</h3>
+        <h2 class="proy-name">Minería, mercurio y crimen organizado</h2>
         <p class="proy-desc text-body">Línea base AICOM sobre crimen organizado, minería y riesgos ambientales. El trabajo convirtió registros por estado y municipio, yacimientos, MOAPEs y presencia de organizaciones en cartografía analítica para lectura territorial.</p>
         <div class="proy-result">→ 14 mapas temáticos · lectura por organización, delito, yacimiento y zona minera</div>
-        <div class="proy-result" style="border-color:var(--purple-dim)">→ Output: repositorio cartográfico y evidencia para diagnóstico de riesgo territorial</div>
+        <div class="proy-result" style="border-color:var(--purple-dim)">Entregable · repositorio cartográfico y evidencia para diagnóstico de riesgo territorial</div>
         <div class="proy-stack chip-list">
           <span class="chip">ArcGIS</span><span class="chip">CSV</span>
           <span class="chip">Cartografía temática</span><span class="chip">Indicadores</span>
           <span class="chip">AICOM</span><span class="chip">Riesgo territorial</span>
           <span class="chip">Minería</span>
         </div>
+        <a class="cf-link" href="/nosotros.html?motivo=datos#contacto">Cotizar un estudio similar ↗</a>
       </div>
       <div>
         <p class="case-panel-title text-kicker">Explorador de mapas · AICOM</p>
@@ -296,19 +276,20 @@ window.plausible = window.plausible || function() {
           <button class="aicom-tab" type="button" data-aicom-map="lnfm">LNFM</button>
         </div>
         <div class="aicom-media">
-          <img id="aicomImage" src="assets/img/aicom/yacimientos.png" alt="Mapa de yacimientos del proyecto AICOM">
+          <img loading="lazy" id="aicomImage" src="assets/img/aicom/yacimientos.png" alt="Mapa de yacimientos del proyecto AICOM">
         </div>
-        <p class="aicom-caption text-caption" id="aicomCaption">Yacimientos mineros · capa de contexto territorial</p>
+        <p class="aicom-caption text-caption" id="aicomCaption" aria-live="polite">Yacimientos mineros · capa de contexto territorial</p>
       </div>
     </div>
 
-    <div class="proyecto-card atlas-card">
+    <div class="proyecto-card atlas-card" id="atlas-case">
       <p class="proy-type text-kicker">Data Science · Protección Civil</p>
-      <h3 class="proy-name">ATLAS DE<br><em>RIESGOS</em> MUNICIPALES</h3>
+      <h2 class="proy-name">Atlas de riesgos municipales</h2>
       <p class="proy-desc text-body">Diagnóstico geoespacial para priorizar municipios con exposición territorial, vulnerabilidad e indicadores de presión urbana/ambiental. La lógica del proyecto fue pasar de tablas dispersas a una lectura de riesgo accionable.</p>
       <p class="atlas-munis text-meta"><strong>Municipios:</strong> Chicoloapan, Estado de México · Puebla, Puebla · Santa Catarina, Nuevo León · El Marqués, Querétaro</p>
-      <button class="project-expand" type="button" data-project-modal="atlasModal" onclick="document.getElementById('atlasModal').className='project-modal open';document.getElementById('atlasModal').setAttribute('aria-hidden','false')">Ver ficha completa</button>
-      <div class="proy-result">→ Output: priorización municipal, capas de amenaza y tablero de lectura territorial</div>
+      <button class="project-expand" type="button" data-project-modal="atlasModal">Ver ficha completa</button>
+      <a class="cf-link" href="/nosotros.html?motivo=territorio#contacto">Cotizar atlas ↗</a>
+      <div class="proy-result">Entregable · priorización municipal, capas de amenaza y tablero de lectura territorial</div>
       <div class="proy-stack chip-list">
         <span class="chip">Python</span><span class="chip">GeoPandas</span>
         <span class="chip">QGIS</span><span class="chip">INEGI</span>
@@ -319,19 +300,19 @@ window.plausible = window.plausible || function() {
   </div>
 </section>
 
-<div class="project-modal" id="atlasModal" aria-hidden="true">
-  <div class="project-modal-panel" role="dialog" aria-modal="true" aria-labelledby="atlasModalTitle">
+<dialog class="project-modal" id="atlasModal" aria-labelledby="atlasModalTitle">
+  <div class="project-modal-panel">
     <div class="project-modal-top">
       <div>
         <p class="proy-type text-kicker">Data Science · Protección Civil</p>
-        <h3 class="proy-name hero-case" id="atlasModalTitle">ATLAS DE<br><em>RIESGOS</em> MUNICIPALES</h3>
+        <h2 class="proy-name hero-case" id="atlasModalTitle">Atlas de riesgos municipales</h2>
       </div>
-      <button class="project-modal-close" type="button" data-close-modal onclick="document.getElementById('atlasModal').className='project-modal';document.getElementById('atlasModal').setAttribute('aria-hidden','true')" aria-label="Cerrar ficha">×</button>
+      <button class="project-modal-close" type="button" data-close-modal aria-label="Cerrar ficha">×</button>
     </div>
     <div class="project-modal-grid">
       <div>
         <p class="proy-desc text-body">Diagnóstico geoespacial para priorizar municipios con exposición territorial, vulnerabilidad e indicadores de presión urbana/ambiental. La lógica del proyecto fue pasar de tablas dispersas a una lectura de riesgo accionable</p>
-        <div class="proy-result">→ Output: priorización municipal, capas de amenaza y tablero de lectura territorial</div>
+        <div class="proy-result">Entregable · priorización municipal, capas de amenaza y tablero de lectura territorial</div>
         <div class="proy-stack chip-list">
           <span class="chip">Python</span><span class="chip">GeoPandas</span>
           <span class="chip">QGIS</span><span class="chip">INEGI</span>
@@ -349,34 +330,10 @@ window.plausible = window.plausible || function() {
       </div>
     </div>
   </div>
-</div>
-
-
-
-
+</dialog>
 </main>
-<footer>
-  <span class="footer-logo">CARTOGRAFUNK</span>
-  <span class="footer-copy">© 2022 · MX · MAPAS PA' QUE SE LO GOCEN</span>
-  <span class="footer-copy" style="opacity:0.4">20.5888°N 100.3899°W</span>
-</footer>
+<footer data-site-footer></footer>
 <script>
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if(e.isIntersecting){
-      e.target.style.opacity='1';
-      e.target.style.transform='translateY(0)';
-    }
-  });
-},{threshold:0.08});
-
-document.querySelectorAll('.servicio-card,.proyecto-card,.stat,.spec-item,.team-member').forEach(el=>{
-  el.style.opacity='0';
-  el.style.transform='translateY(20px)';
-  el.style.transition='opacity 0.55s ease, transform 0.55s ease';
-  io.observe(el);
-});
-
 const lirioData = {
   '20260217': {
     label:'Sentinel-2 · 17 Feb 2026 · reNDVI 2 m',
@@ -527,71 +484,17 @@ document.querySelectorAll('[data-amb-tab]').forEach(el=>{
   });
 });
 
-window.openProjectModal = function(id){
-  const modal = document.getElementById(id);
-  if(!modal) return;
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden','false');
-};
+const atlas = document.getElementById('atlasModal');
+const opener = document.querySelector('[data-project-modal]');
+opener.addEventListener('click', () => atlas.showModal());
+atlas.querySelector('[data-close-modal]').addEventListener('click', () => atlas.close());
+atlas.addEventListener('click', e => { if(e.target === atlas) atlas.close(); });
+atlas.addEventListener('close', () => opener.focus({preventScroll:true}));
 
-window.closeProjectModals = function(){
-  document.querySelectorAll('.project-modal.open').forEach(modal=>{
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden','true');
-  });
-};
-
-document.querySelectorAll('[data-project-modal]').forEach(btn=>{
-  btn.addEventListener('click', () => {
-    window.openProjectModal(btn.dataset.projectModal);
-  });
-});
-
-document.querySelectorAll('[data-close-modal]').forEach(btn=>{
-  btn.addEventListener('click', window.closeProjectModals);
-});
-
-document.querySelectorAll('.project-modal').forEach(modal=>{
-  modal.addEventListener('click', e => {
-    if(e.target === modal) window.closeProjectModals();
-  });
-});
-
-document.addEventListener('keydown', e => {
-  if(e.key === 'Escape') window.closeProjectModals();
-});
-
-  // Formspree AJAX submit
-  const form = document.getElementById('contactForm');
-  if(form){
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const btn = form.querySelector('button[type=submit]');
-      btn.textContent = 'Enviando…';
-      btn.disabled = true;
-      try {
-        const res = await fetch(form.action, {
-          method:'POST',
-          body: new FormData(form),
-          headers:{'Accept':'application/json'}
-        });
-        if(res.ok){
-          form.reset();
-          document.getElementById('formSuccess').style.display='block';
-          btn.textContent = '✓ Enviado';
-        } else {
-          btn.textContent = 'Error — intenta de nuevo';
-          btn.disabled = false;
-        }
-      } catch {
-        btn.textContent = 'Error — intenta de nuevo';
-        btn.disabled = false;
-      }
-    });
-  }
-
+const syncButtons = () => document.querySelectorAll('[data-lirio-date],[data-lirio-view],[data-aicom-map],[data-amb-tab]').forEach(el=>el.setAttribute('aria-pressed', String(el.classList.contains('active'))));
+syncButtons();
+document.querySelector('.proyectos-grid').addEventListener('click', syncButtons);
 </script>
-
 
 </body>
 </html>
