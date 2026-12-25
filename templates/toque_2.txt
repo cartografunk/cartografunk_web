@@ -1,3 +1,5 @@
-Qué onda {{nombre}} 🤠 por si se te pasó el mensaje, te dejo tu enlace para apartar lugar en el curso de IA con el anticipo de {{anticipo}}: {{enlace}}
+Qué onda {{nombre}} 🤠 Por si se te pasó el mensaje, te dejo tu enlace para apartar lugar en el curso de IA con el anticipo de {{anticipo}}: {{enlace}}
 
-{{linea_grupos}}{{linea_apuntados}}Cierro el {{cierre_texto}}
+Al subir tu comprobante podrás elegir los horarios tentativos que te sirven. Te confirmaré el grupo y las fechas después de revisar las respuestas.
+
+Cierro la elección el {{cierre_texto}}.
